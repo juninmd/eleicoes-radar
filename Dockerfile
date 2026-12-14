@@ -4,6 +4,7 @@
 FROM oven/bun:1.3.13-slim
 WORKDIR /app
 COPY src/radar/serve.ts ./src/radar/serve.ts
+COPY src/radar/previa.ts ./src/radar/previa.ts
 COPY src/radar/aovivo ./src/radar/aovivo
 COPY web ./web
 ENV HOST=0.0.0.0 PORT=3000 NODE_ENV=production

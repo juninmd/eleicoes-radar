@@ -14,3 +14,6 @@ export function parseCandLink(hash: string): CandLink | null {
 export const candHash = (id: string, uf: string) => `#cand=${encodeURIComponent(id)}&uf=${uf}`;
 
 export const isCandHash = (hash: string) => hash.startsWith("#cand=");
+
+// The short link the server answers with the candidate's name in the preview, then sends to candHash (src/radar/previa.ts).
+export const candCaminho = (id: string, uf: string) => `/c/cand/${encodeURIComponent(id)}/${uf}`;

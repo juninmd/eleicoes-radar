@@ -25,7 +25,7 @@ import { createChance } from "./apuracao-chance.js";
 import { chanceProps, criarMunicipais, exteriorProps } from "./apuracao-mount-props.js";
 import { criarTelaCheia } from "./apuracao-tela-cheia.js";
 import { criarAvisos, novosAvisos } from "./apuracao-aviso.js";
-import { codificar } from "./apuracao-link.js";
+import { caminhoCurto } from "./apuracao-link.js";
 import { disputasDoGiro, GIRO_MS, proxima } from "./apuracao-giro.js";
 import type { Visao } from "./apuracao-link.js";
 import type { RenderProps, Vista } from "./apuracao.js";
@@ -319,7 +319,7 @@ export function mountApuracao(el: HTMLElement) {
   };
   const copiarLink = async (b: HTMLElement) => {
     if (!ctx) return;
-    const url = `${location.origin}${location.pathname}${codificar({ cargo: ctx.cargo, uf: ctx.uf, vista, turno: turnoDe(ctx.cargo, turno), passo: simAtivo() ? ui.passo() : undefined })}`;
+    const url = `${location.origin}${caminhoCurto({ cargo: ctx.cargo, uf: ctx.uf, vista, turno: turnoDe(ctx.cargo, turno), passo: simAtivo() ? ui.passo() : undefined })}`;
     let ok = true;
     try { await navigator.clipboard.writeText(url); } catch { ok = false; }
     if (!ok) { history.replaceState(null, "", url); } // no clipboard: the address bar now holds the link

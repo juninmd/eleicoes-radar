@@ -10,6 +10,7 @@
     "radar:serve": "bun run src/radar/serve.ts",
     "test": "bun test src/radar web src/ceap-carga.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
+    "radar:brand": "bun run src/radar/brand.ts",
     "css": "tailwindcss -i tailwind.css -o web/app.css --minify",
     "radar:polls": "bun run src/radar/polls/fetch-polls.ts",
     "radar:model": "bun run src/radar/model/train.ts",

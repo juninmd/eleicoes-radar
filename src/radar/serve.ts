@@ -8,6 +8,7 @@ import { brotliCompress, constants as Z } from "node:zlib";
 import { promisify } from "node:util";
 import type { Api } from "./aovivo/api.js";
 import { ipDe } from "./aovivo/limite.js";
+import { acharEm, paginaPrevia, resolver } from "./previa.js";
 
 const ROOT = resolve(process.env.WEB_ROOT ?? "web");
 const PORT = Number(process.env.PORT ?? 4173);
@@ -47,6 +48,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
+  "manifest-src 'self'",
   "connect-src 'self' https://resultados.tse.jus.br",
   "object-src 'none'",
   "base-uri 'none'",
@@ -99,6 +101,11 @@ async function route(req: Request, root: string): Promise<Response> {
   }
   if (path.includes("\0")) return new Response("bad request", { status: 400 }); // Bun.file throws on it
   if (path === "/health") return new Response("ok");
+  if (path.startsWith("/c/")) {
+    const p = await resolver(path, new URL(req.url).search, acharEm(root));
+    if (!p) return new Response("not found", { status: 404 });
+    return new Response(req.method === "HEAD" ? null : paginaPrevia(p, path), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" } });
+  }
   const file = resolve(root, `.${path === "/" ? "/index.html" : path}`);
   if (!file.startsWith(root + sep)) return new Response("forbidden", { status: 403 });
   // Sources are served as modules (x.js), never as they are. Windows opens "x.TS", "x.ts.", "x.ts " and "x.ts::$DATA" as x.ts.
