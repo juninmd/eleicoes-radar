@@ -4,33 +4,15 @@
 // da Câmara, mas em lote (evita paginar milhares de notas via API).
 import { existsSync, mkdirSync } from "node:fs";
 import { db } from "./db";
+import { gravarDespesas, lerDespesas, type Despesa } from "./ceap-carga";
 
 const ANOS = (process.env.CEAP_ANOS ?? "2024,2025,2026").split(",").map(Number);
-
-function parseCsvLine(line: string): string[] {
-  // formato: campos entre aspas, separados por ";"
-  const out: string[] = [];
-  let cur = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i];
-    if (c === '"') {
-      inQuotes = !inQuotes;
-    } else if (c === ";" && !inQuotes) {
-      out.push(cur);
-      cur = "";
-    } else {
-      cur += c;
-    }
-  }
-  out.push(cur);
-  return out;
-}
 
 async function baixarEExtrair(ano: number): Promise<string> {
   const zipPath = `data/Ano-${ano}.zip`;
   const csvPath = `data/Ano-${ano}.csv`;
-  if (existsSync(csvPath)) return csvPath;
+  // anos fechados ficam em cache; o ano corrente muda todo mês e é baixado de novo
+  if (existsSync(csvPath) && ano < new Date().getFullYear()) return csvPath;
 
   console.log(`[ceap] baixando Ano-${ano}.csv.zip...`);
   const res = await fetch(`https://www.camara.leg.br/cotas/Ano-${ano}.csv.zip`);
@@ -44,71 +26,24 @@ async function baixarEExtrair(ano: number): Promise<string> {
   const tarBin =
     process.platform === "win32" ? "C:\\Windows\\System32\\tar.exe" : "tar";
   const proc = Bun.spawn([tarBin, "-xf", zipPath, "-C", "data"]);
-  await proc.exited;
+  if ((await proc.exited) !== 0) throw new Error(`tar saiu com código ${proc.exitCode} ao extrair ${zipPath}`);
   if (!existsSync(csvPath)) throw new Error(`extração não gerou ${csvPath}`);
   return csvPath;
 }
 
 export async function coletarCeap(deputadoIds: Set<number>) {
-  const insert = db.prepare(
-    `INSERT INTO despesas (deputadoId, ano, mes, fornecedor, cnpjCpf, subCota, dataEmissao, valorLiquido, numDocumento, urlDocumento)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  );
-  db.exec("DELETE FROM despesas"); // recoleta simples por ano
-
+  // lê todos os anos antes de tocar no banco: falha de rede não pode apagar as despesas já coletadas
+  const todas: Despesa[] = [];
   for (const ano of ANOS) {
-    let csvPath: string;
     try {
-      csvPath = await baixarEExtrair(ano);
+      const csvPath = await baixarEExtrair(ano);
+      const { rows, linhas } = lerDespesas(await Bun.file(csvPath).text(), ano, deputadoIds);
+      todas.push(...rows);
+      console.log(`[ceap] ${ano}: ${rows.length} notas lidas (de ${linhas} linhas no arquivo)`);
     } catch (e) {
       console.warn(`[ceap] pulando ano ${ano}: ${(e as Error).message}`);
-      continue;
     }
-
-    const file = Bun.file(csvPath);
-    const text = await file.text();
-    const lines = text.split("\n");
-    const header = parseCsvLine(lines[0]);
-    const idx = (col: string) => header.indexOf(col);
-    const iDep = idx("ideCadastro"); // chave = id da API v2 de deputados; nuDeputadoId é outro campo interno
-    const iMes = idx("numMes");
-    const iAno = idx("numAno");
-    const iFornecedor = idx("txtFornecedor");
-    const iCnpj = idx("txtCNPJCPF");
-    const iSubCota = idx("txtDescricao");
-    const iData = idx("datEmissao");
-    const iValor = idx("vlrLiquido");
-    const iNumDoc = idx("numDocumento") >= 0 ? idx("numDocumento") : idx("ideDocumento");
-    const iUrl = idx("urlDocumento");
-
-    let inserted = 0;
-    const insertMany = db.transaction((rows: string[][]) => {
-      for (const cols of rows) {
-        const depId = Number(cols[iDep]);
-        if (!deputadoIds.has(depId)) continue;
-        insert.run(
-          depId,
-          Number(cols[iAno]) || ano,
-          Number(cols[iMes]) || 0,
-          cols[iFornecedor] ?? "",
-          (cols[iCnpj] ?? "").trim(),
-          cols[iSubCota] ?? "",
-          cols[iData] ?? "",
-          Number(cols[iValor]) || 0,
-          cols[iNumDoc] ?? "",
-          cols[iUrl] ?? ""
-        );
-        inserted++;
-      }
-    });
-
-    const batch: string[][] = [];
-    for (let i = 1; i < lines.length; i++) {
-      const line = lines[i];
-      if (!line || !line.trim()) continue;
-      batch.push(parseCsvLine(line));
-    }
-    insertMany(batch);
-    console.log(`[ceap] ${ano}: ${inserted} notas salvas (de ${batch.length} linhas no arquivo)`);
   }
+  gravarDespesas(db, todas);
+  console.log(`[ceap] ${todas.length} notas gravadas`);
 }
