@@ -312,7 +312,7 @@ export function tramitacaoView(props: Proposicao[], e: Estado, hoje: string): st
   if (!props.length) return `<p class="muted">Sem proposições coletadas.</p>`;
   const p = props[Math.min(e.ti, props.length - 1)]!, cores = coresOrgao(props, hoje), reg = registroProp(p, hoje, cores, e.tt, e.to);
   const tipos = [...new Set(p.tram.map((t) => t[2]))], orgs = [...new Set(p.tram.map((t) => t[1]))];
-  return `${cartoesProp(props, e.ti)}${cabecaProp(p, hoje)}<div class="cm-grid">
+  return `${cartoesProp(props, e.ti)}${cabecaProp(p, hoje)}<div class="cm-card cm-avisos" data-cm-avisos="${p.id}" hidden></div><div class="cm-grid">
     <div class="cm-card c12"><h3>Linha do tempo por órgão</h3><p class="sub">Cada faixa é o período em que o projeto esteve sob um órgão; os círculos são as movimentações.</p>${ganttProp(p, hoje, cores)}</div>
     <div class="cm-card c6"><h3>Movimentações por ano</h3><p class="sub">Anos sem barra são anos sem movimentação.</p>${porAno(p, hoje)}</div>
     <div class="cm-card c6"><h3>Dias por órgão, lado a lado</h3><p class="sub">Os projetos coletados, na mesma escala.</p>${comparaProps(props, hoje, cores)}</div>

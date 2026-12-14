@@ -154,3 +154,4 @@ button.cm-br { cursor: pointer; } button.cm-br:hover { background: var(--surface
   .cm-pick { grid-auto-flow: column; grid-auto-columns: 78%; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; } .cm-pk { scroll-snap-align: start; }
 }
 @media (prefers-reduced-motion: reduce) { .cm-root *, .cm-tip { animation: none !important; transition: none !important; } }
+.cm-avisos .cm-pk { min-height: 44px; align-items: center; flex-direction: row; }

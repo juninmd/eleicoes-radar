@@ -12,6 +12,9 @@ async function inscricao(): Promise<PushSubscription | null> {
   return (await reg?.pushManager.getSubscription()) ?? null;
 }
 
+/** The push address of this browser, which is also the key the server files its follows under. */
+export const enderecoAtual = async (): Promise<string | null> => (suportado() ? (await inscricao())?.endpoint ?? null : null);
+
 export async function estadoPush(): Promise<EstadoPush> {
   if (!suportado()) return "indisponivel";
   if (Notification.permission === "denied") return "bloqueado";
