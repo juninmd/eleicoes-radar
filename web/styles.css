@@ -217,6 +217,9 @@ body:not(.ready) .metodo { display: none; } /* it would sit in view until the li
 .flag { border-left: 3px solid var(--corrige); padding-left: 10px; }
 .bills { margin: 0; padding-left: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
 .bills em { color: var(--muted); font-size: 12px; }
+.votos-lista { margin: 12px 0 0; padding-left: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 10px; }
+#d-votos [data-votos-filtro] { min-height: 40px; }
+#d-votos [data-votos-filtro][aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 
 .metodo { margin-top: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; font-size: 14px; color: var(--ink-2); }
 .metodo h2 { font: 900 26px/1 var(--display); text-transform: uppercase; color: var(--ink); margin: 0 0 8px; grid-column: 1 / -1; }

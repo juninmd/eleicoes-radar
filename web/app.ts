@@ -3,6 +3,7 @@ import { ligarTema } from "./tema.js";
 import { displayName, h, int, moneyShort, pct, slug, STATUS } from "./format.js";
 import { countUp } from "./hero.js";
 import { renderDossier } from "./dossier.js";
+import { preencherVotos } from "./dossie-votos.js";
 import { isPicked, normalizeCola, seatsOf, togglePick } from "./cola.js";
 import type { Ballot } from "./cola.js";
 import { colaHtml, mountColaButtons } from "./cola-view.js";
@@ -242,7 +243,10 @@ function renderDossierPanel() {
   const c = state.cands.find((x) => x.id === state.open);
   panel.hidden = !c;
   document.body.classList.toggle("has-dossie", !!c);
-  if (c) panel.innerHTML = renderDossier(c, score(c.ind, state.weights), isPicked(state.cola, c), state.agenda, avatar(c, "lg"), state.exp, estadoForn(c));
+  if (c) {
+    panel.innerHTML = renderDossier(c, score(c.ind, state.weights), isPicked(state.cola, c), state.agenda, avatar(c, "lg"), state.exp, estadoForn(c));
+    void preencherVotos(panel);
+  }
 }
 
 // The supplier sidecar is read only by the dossier and the network: it loads after the list, or at once when one of them asks first.
