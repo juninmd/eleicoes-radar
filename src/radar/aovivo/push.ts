@@ -47,6 +47,7 @@ export function criarPush({ vapid, enviar = fetch, max = 20_000, paralelo = 20, 
     ativo: () => vapid !== null,
     chave: () => vapid?.publica ?? null,
     total: () => inscritos.size,
+    inscrito: (endpoint: unknown) => { const u = endpointValido(endpoint); return !!u && inscritos.has(u.href); },
     inscrever(endpoint: unknown): "ok" | "invalido" | "lotado" {
       const u = endpointValido(endpoint);
       if (!u) return "invalido";
@@ -58,16 +59,17 @@ export function criarPush({ vapid, enviar = fetch, max = 20_000, paralelo = 20, 
     cancelar(endpoint: unknown) { const u = endpointValido(endpoint); if (u) { inscritos.delete(u.href); armazem.apagarEndpoint(u.href); } },
     // Wakes every subscriber. 4xx answers mean the subscription is gone or was made for another key (the list is only ever refilled by the page):
     // forget it. Network errors and 5xx keep it for the next event.
-    async notificar(): Promise<{ enviados: number; removidos: number; falhas: number }> {
+    // `so`: wake only these subscribers (an agenda notice for the ones who follow the bill), under its own Topic so it never replaces an election push.
+    async notificar(so?: string[]): Promise<{ enviados: number; removidos: number; falhas: number }> {
       const r = { enviados: 0, removidos: 0, falhas: 0 };
       if (!vapid) return r;
-      const fila = [...inscritos];
+      const fila = so ? so.filter((h) => inscritos.has(h)) : [...inscritos];
       const jwts = new Map<string, Promise<string>>();
       const um = async (href: string) => {
         const u = new URL(href);
         if (!jwts.has(u.origin)) jwts.set(u.origin, vapid.assinar(u.origin));
         try {
-          const res = await enviar(href, { method: "POST", headers: { Authorization: `vapid t=${await jwts.get(u.origin)}, k=${vapid.publica}`, TTL: "3600", Urgency: "high", Topic: "radar-evento" }, signal: AbortSignal.timeout(8000) });
+          const res = await enviar(href, { method: "POST", headers: { Authorization: `vapid t=${await jwts.get(u.origin)}, k=${vapid.publica}`, TTL: "3600", Urgency: "high", Topic: so ? "radar-pauta" : "radar-evento" }, signal: AbortSignal.timeout(8000) });
           if ([400, 401, 403, 404, 410].includes(res.status)) { inscritos.delete(href); armazem.apagarEndpoint(href); r.removidos++; } else if (res.ok) r.enviados++; else r.falhas++;
         } catch {
           r.falhas++;

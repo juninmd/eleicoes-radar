@@ -3,8 +3,24 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
+async function caixaDaPauta() {
+  try {
+    const sub = await self.registration.pushManager?.getSubscription();
+    if (!sub) return [];
+    const r = await fetch("/api/pauta/caixa", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }), cache: "no-store" });
+    const lista = r.ok ? (await r.json()).avisos : [];
+    return Array.isArray(lista) ? lista.filter((a) => a && typeof a.titulo === "string" && typeof a.texto === "string" && typeof a.id === "string") : [];
+  } catch { return []; } // offline or an old server: the normal path below still shows something
+}
+
 self.addEventListener("push", (e) => {
   e.waitUntil((async () => {
+    // An agenda alert wakes only the subscribers who follow the bill, and its text waits in their mailbox on the server.
+    const avisos = await caixaDaPauta();
+    if (avisos.length) {
+      for (const a of avisos) await self.registration.showNotification(a.titulo, { body: a.texto, tag: a.id, lang: "pt-BR", timestamp: a.t, data: { url: "/#camara" } }).catch(() => {});
+      return;
+    }
     let ev = null;
     try {
       const r = await fetch("/api/aovivo/ultimo", { cache: "no-store" });

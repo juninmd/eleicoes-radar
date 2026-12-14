@@ -7,17 +7,18 @@ import { criarCartoes, PASSOS_DUELO, PASSOS_SECOES } from "./cartao.js";
 import { criarLimite } from "./limite.js";
 import type { Monitor } from "./monitor.js";
 import type { Push } from "./push.js";
+import type { Pauta } from "./pauta.js";
 
-export interface ApiDeps { presenca: Presenca; push: Push; monitor: Monitor; persistente?: boolean }
+export interface ApiDeps { presenca: Presenca; push: Push; monitor: Monitor; persistente?: boolean; pauta?: Pauta }
 const MAX_CORPO = 1024;
 const GET = new Set(["/api/aovivo/estado", "/api/aovivo/ultimo", "/api/aovivo/cartao.png", "/api/push/chave"]);
-const POST = new Set(["/api/aovivo/ping", "/api/aovivo/torcida", "/api/push/inscrever", "/api/push/cancelar"]);
+const POST = new Set(["/api/aovivo/ping", "/api/aovivo/torcida", "/api/push/inscrever", "/api/push/cancelar", "/api/pauta/seguir", "/api/pauta/deixar", "/api/pauta/meus", "/api/pauta/caixa"]);
 
 const json = (dados: unknown, status = 200) => new Response(JSON.stringify(dados), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 const erro = (status: number, msg: string, extra: Record<string, string> = {}) => new Response(JSON.stringify({ erro: msg }), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extra } });
 const MUITAS = () => erro(429, "muitas requisições", { "Retry-After": "60" });
 
-export function criarApi({ presenca, push, monitor, persistente = false }: ApiDeps, agora: () => number = Date.now) {
+export function criarApi({ presenca, push, monitor, persistente = false, pauta }: ApiDeps, agora: () => number = Date.now) {
   const minuto = (max: number, chaves = 20_000) => criarLimite({ max, janelaMs: 60_000, chaves, agora });
   const ipLer = minuto(6000), ipPing = minuto(20_000), ipVoto = minuto(1200), ipPush = minuto(1200);
   const idPing = minuto(8, 100_000), idVoto = minuto(10, 100_000);
@@ -77,6 +78,14 @@ export function criarApi({ presenca, push, monitor, persistente = false }: ApiDe
       const r = presenca.votar(id, typeof b.opcao === "string" ? b.opcao : "");
       if (r === "ok") return json(estado(id));
       return r === "lotada" ? erro(503, "enquete lotada") : r === "sem-presenca" ? erro(409, "abra a tela Ao vivo antes de votar") : erro(400, "opção inválida");
+    }
+    if (pathname.startsWith("/api/pauta/")) {
+      if (!pauta) return erro(404, "avisos de pauta desligados");
+      if (pathname === "/api/pauta/caixa") return json({ avisos: pauta.caixa(b.endpoint) });
+      if (pathname === "/api/pauta/meus") { const m = pauta.meus(b.endpoint); return m ? json({ seguidos: m }) : erro(400, "inscrição inválida"); }
+      if (pathname === "/api/pauta/deixar") return pauta.deixar(b.endpoint, b.prop) ? json({ ok: true }) : erro(400, "inscrição inválida");
+      const r = pauta.seguir(b.endpoint, b.prop);
+      return r === "ok" ? json({ ok: true }) : erro(r === "limite" ? 409 : 400, r === "limite" ? "limite de projetos acompanhados" : "pedido inválido");
     }
     if (pathname === "/api/push/inscrever") {
       const r = push.ativo() ? push.inscrever(b.endpoint) : "invalido";
