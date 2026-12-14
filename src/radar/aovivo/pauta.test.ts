@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { armazemMemoria, abrirArmazem } from "./armazem";
 import { criarPauta, MAX_SEGUIDOS, type Buscar } from "./pauta";
 import type { Push } from "./push";
@@ -73,7 +76,8 @@ describe("avisos de pauta", () => {
 
 describe("armazém: projetos seguidos", () => {
   test("no SQLite sobrevivem ao reinício e somem junto com a inscrição", () => {
-    const f = `/tmp/claude-0/segue-${Date.now()}.sqlite`;
+    const dir = mkdtempSync(join(tmpdir(), "segue-"));
+    const f = join(dir, "segue.sqlite");
     const a = abrirArmazem(f);
     a.gravarEndpoint(EP); a.seguir(EP, 5); a.seguir(EP, 6); a.avisou(EP, 5, 90);
     a.fechar();
@@ -82,5 +86,6 @@ describe("armazém: projetos seguidos", () => {
     b.apagarEndpoint(EP);
     expect(b.seguidos()).toEqual([]);
     b.fechar();
+    rmSync(dir, { recursive: true, force: true });
   });
 });
