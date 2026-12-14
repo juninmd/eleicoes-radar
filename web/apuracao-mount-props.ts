@@ -9,6 +9,7 @@ import type { FeedSnapshot } from "./apuracao-feed.js";
 import type { BrasilSnapshot } from "./apuracao-uf.js";
 import type { Cargo, Turno } from "./apuracao-tse.js";
 import type { MunArquivo, MunIndice } from "./apuracao-municipios.js";
+import type { PontoMunicipio } from "./auditoria-tipos.js";
 import type { Disputa } from "./apuracao-municipios-view.js";
 import type { Quem } from "./apuracao-chance-view.js";
 
@@ -79,4 +80,18 @@ export function criarMunicipais(getJson: <T>(url: string) => Promise<T>, aoCarre
     }
   };
   return { indice: () => indice, disputa, arquivo: (ctx: Pick<Contexto, "cargo" | "uf">) => { const d = disputa(ctx); return d ? arqs.get(d.arquivo) : undefined; }, carregar };
+}
+
+/** The points of the municipalities (the Auditoria map file), read once when the Cidades view first opens. A failure (null) is asked again on the next visit. */
+export function criarPontos(getJson: <T>(url: string) => Promise<T>, aoCarregar: () => void) {
+  let pontos: PontoMunicipio[] | null | undefined;
+  let buscando = false;
+  return {
+    pontos: () => pontos,
+    carregar() {
+      if (buscando || pontos) return;
+      buscando = true;
+      getJson<PontoMunicipio[]>("data/auditoria/mapa.json").then((p) => { pontos = p; }).catch((e) => { console.error("apuração: pontos dos municípios", e); pontos = null; }).then(() => { buscando = false; aoCarregar(); });
+    },
+  };
 }
