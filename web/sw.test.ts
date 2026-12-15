@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
 // Runs the real sw.js against a fake worker scope: what the browser would do when a push wakes it.
-function carregar(fetchImpl: (url: string, init?: unknown) => Promise<{ ok: boolean; json: () => Promise<unknown> }>, abertas: { url: string; focus: () => Promise<void>; navigate?: (u: string) => Promise<void> }[] = []) {
+function carregar(fetchImpl: (url: string, init?: unknown) => Promise<{ ok: boolean; json: () => Promise<unknown> }>, abertas: { url: string; focus: () => Promise<void>; navigate?: (u: string) => Promise<void> }[] = [], endpointInscrito?: string) {
   const ouvintes = new Map<string, (e: unknown) => void>();
   const mostradas: { titulo: string; opts: Record<string, unknown> }[] = [];
   const aberturas: string[] = [];
@@ -11,7 +11,7 @@ function carregar(fetchImpl: (url: string, init?: unknown) => Promise<{ ok: bool
     skipWaiting: () => {},
     addEventListener: (t: string, f: (e: unknown) => void) => ouvintes.set(t, f),
     clients: { claim: async () => {}, matchAll: async () => abertas, openWindow: async (u: string) => { aberturas.push(u); } },
-    registration: { showNotification: async (titulo: string, opts: Record<string, unknown>) => { mostradas.push({ titulo, opts }); } },
+    registration: { pushManager: endpointInscrito ? { getSubscription: async () => ({ endpoint: endpointInscrito }) } : undefined, showNotification: async (titulo: string, opts: Record<string, unknown>) => { mostradas.push({ titulo, opts }); } },
   };
   new Function("self", "fetch", "URL", readFileSync("web/sw.js", "utf8"))(self, fetchImpl, URL);
   const disparar = async (tipo: string, extra: Record<string, unknown> = {}) => {
@@ -59,5 +59,26 @@ describe("sw.js", () => {
     const src = readFileSync("web/sw.js", "utf8");
     expect(src).not.toContain('"fetch"');
     expect(src).not.toContain("caches.");
+  });
+});
+
+describe("sw.js agenda alerts", () => {
+  const aviso = { id: "pauta-1-9", titulo: "Entrou na pauta", texto: "PL 1/2026 está na pauta de terça, 15/12.", t: 1 };
+  test("shows the notice waiting in this subscriber's mailbox, opening the Câmara tab, and skips the election text", async () => {
+    const pedidos: { url: string; corpo?: string }[] = [];
+    const sw = carregar(async (u, init) => { pedidos.push({ url: u, corpo: (init as { body?: string } | undefined)?.body }); return { ok: true, json: async () => ({ avisos: [aviso] }) }; }, [], "https://fcm.googleapis.com/x");
+    await sw.disparar("push");
+    expect(pedidos).toEqual([{ url: "/api/pauta/caixa", corpo: JSON.stringify({ endpoint: "https://fcm.googleapis.com/x" }) }]);
+    expect(sw.mostradas).toEqual([{ titulo: "Entrou na pauta", opts: expect.objectContaining({ body: aviso.texto, tag: aviso.id, data: { url: "/#camara" } }) }]);
+  });
+  test("an empty mailbox falls through to the election event", async () => {
+    const sw = carregar(async (u) => ({ ok: true, json: async () => (u === "/api/pauta/caixa" ? { avisos: [] } : { id: "e1", titulo: "Evento", texto: "t" }) }), [], "https://fcm.googleapis.com/x");
+    await sw.disparar("push");
+    expect(sw.mostradas.map((m) => m.titulo)).toEqual(["Evento"]);
+  });
+  test("a mailbox that fails or returns junk never blocks the notice", async () => {
+    const sw = carregar(async (u) => { if (u === "/api/pauta/caixa") throw new Error("offline"); return { ok: true, json: async () => ({ id: "e1", titulo: "Evento", texto: "t" }) }; }, [], "https://fcm.googleapis.com/x");
+    await sw.disparar("push");
+    expect(sw.mostradas.map((m) => m.titulo)).toEqual(["Evento"]);
   });
 });

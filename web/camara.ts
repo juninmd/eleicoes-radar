@@ -3,6 +3,7 @@
 // painel.json (all sections) and partidos.json (logos) load with the tab; fotos.json only when photos are on ("Mostrar fotos").
 // The hemicycle is one persistent <svg>: the tab repaints through innerHTML, and a repaint would throw away the circles that animate.
 import { keepFocus } from "./focus.js";
+import { montarAvisos } from "./camara-avisos.js";
 import { lerJson, type Ler } from "./ler-json.js";
 import { afinidade, assentos, lugares, norm, porUf, preparar } from "./camara-dados.js";
 import type { Afinidade, Assento, Linha, Preparada } from "./camara-dados.js";
@@ -17,6 +18,7 @@ const SELETOR = "[data-cm-sec],[data-cm-vi],[data-cm-agrupar],[data-cm-cor],[dat
 export interface Opcoes { mostrarFotos?: () => boolean }
 
 export function mountCamara(root: HTMLElement, ler: Ler = lerJson, opcoes: Opcoes = {}) {
+  const avisos = montarAvisos(root);
   const st: Estado = estadoInicial();
   let dados: PainelCamara | null = null, preps: Preparada[] = [], fichas: Ficha[] = [], falhou = false, aberto = false;
   let fotos: FotosCamara = {}, partidos: PartidosCamara = {};
@@ -60,6 +62,7 @@ export function mountCamara(root: HTMLElement, ler: Ler = lerJson, opcoes: Opcoe
   function desenhar() {
     keepFocus(root, () => { root.innerHTML = moldura(st.sec, corpo(), dados); });
     colocarHemi();
+    if (st.sec === "tramitacao") void avisos.pintar();
   }
 
   // ---- hemicycle: one <svg> kept across repaints ----

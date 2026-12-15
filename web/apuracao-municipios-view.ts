@@ -7,6 +7,8 @@ import { alvoDe, analisar, pesquisaDoPar } from "./apuracao-municipios.js";
 import type { Analise, Cenario, Confronto, Erros, Filtro, Finalista, MunArquivo, MunIndice } from "./apuracao-municipios.js";
 import type { Cargo } from "./apuracao-tse.js";
 import type { Cor } from "./apuracao-projecao-view.js";
+import { mapaCidades } from "./apuracao-municipios-mapa.js";
+import type { MapaCidades } from "./apuracao-municipios-mapa.js";
 
 export type Disputa = MunIndice["disputas"][number];
 export interface MunProps {
@@ -18,6 +20,7 @@ export interface MunProps {
   confrontos?: readonly Confronto[]; ultimaPesquisa?: string | null; // head-to-head poll averages of this race, when the polls have one for the pair
   oficial?: { a: number; b: number; secoes: number } | null; // the TSE's count so far (shares of valid votes, fraction of sections)
   cor: Cor;
+  mapa?: MapaCidades; // dots of the municipalities; absent where the mount did not load them
 }
 
 const PAGE_MUN = 40;
@@ -134,6 +137,7 @@ export function renderMunicipios(p: MunProps): string {
     ${cenarios(efetivo.modo === cenario.modo ? cenario : { ...cenario, modo: efetivo.modo }, pesquisa, neutro, alvo, nome(fa), p.ultimaPesquisa)}
     ${oficial}
     ${tabelaUf(a, fa, fb, filtro.uf)}
+    ${p.mapa ? mapaCidades(a.cidades, p.mapa, fa, fb, cor, filtro.uf || (comUf ? "" : arquivo.uf)) : ""}
     <h3>Municípios <small>${int(a.total)}${a.total === 1 ? " município" : " municípios"}${filtro.uf || filtro.busca ? " no filtro" : ""}</small></h3>
     ${filtros}
     ${a.total ? linhas(a, fa, fb, cor, limit, comUf) : msg("Nenhum município com esse filtro.")}

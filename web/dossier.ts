@@ -7,6 +7,7 @@ import type { ExpPrev } from "./prev.js";
 import type { score } from "./score.js";
 import type { SourceKey } from "./charts.js";
 import type { Candidatura } from "./types.js";
+import { secaoVotos } from "./dossie-votos.js";
 import type { AgendaConfig } from "../src/radar/camara/agenda";
 import { displayName, ELEICAO, h, int, money, moneyShort, pct, STATUS, titleName } from "./format.js";
 
@@ -211,5 +212,6 @@ export function renderDossier(c: Candidatura, s: ReturnType<typeof score>, inCol
     </section>
     ${fornecedoresBlock(c, forn)}
     ${mandateBlock(c.mandato)}
+    ${c.mandato ? secaoVotos(c.mandato.id) : ""}
     ${canaisBlock(c)}`;
 }

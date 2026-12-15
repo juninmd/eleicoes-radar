@@ -22,10 +22,10 @@ import { criarFonteSim } from "./apuracao-sim-fonte.js";
 import { agoraSim } from "./apuracao-sim.js";
 import { criarTopo } from "./apuracao-sim-mount.js";
 import { createChance } from "./apuracao-chance.js";
-import { chanceProps, criarMunicipais, exteriorProps } from "./apuracao-mount-props.js";
+import { chanceProps, criarMunicipais, criarPontos, exteriorProps } from "./apuracao-mount-props.js";
 import { criarTelaCheia } from "./apuracao-tela-cheia.js";
 import { criarAvisos, novosAvisos } from "./apuracao-aviso.js";
-import { codificar } from "./apuracao-link.js";
+import { caminhoCurto } from "./apuracao-link.js";
 import { disputasDoGiro, GIRO_MS, proxima } from "./apuracao-giro.js";
 import type { Visao } from "./apuracao-link.js";
 import type { RenderProps, Vista } from "./apuracao.js";
@@ -111,6 +111,8 @@ export function mountApuracao(el: HTMLElement) {
   const getJson = <T>(url: string): Promise<T> => fetch(url).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(`HTTP ${r.status}`))));
   // The runoff estimate per municipality: an index of the races that have one, then the file of the open race.
   const munis = criarMunicipais(getJson, () => paint());
+  const munPontos = criarPontos(getJson, () => paint());
+  let munSel: string | null = null; // the municipality tapped on the Cidades map
   let munCenario: Cenario = { modo: "pesquisa", alvo: 0.5 };
   let munFiltro = { uf: "", busca: "" };
   let munLimit = PAGE_MUN;
@@ -125,7 +127,7 @@ export function mountApuracao(el: HTMLElement) {
     const d = snap?.dados;
     const ca = d?.candidatos.find((c) => c.id === arquivo?.a.sq), cb = d?.candidatos.find((c) => c.id === arquivo?.b.sq);
     const oficial = d && d.fase !== "aguardando" && ca && cb && d.secoes.total > 0 ? { a: ca.pct, b: cb.pct, secoes: Math.floor((d.secoes.totalizadas / d.secoes.total) * 1000) / 1000 } : null;
-    return { indice: munis.indice(), arquivo, disputa, cenario: munCenario, filtro: munFiltro, limit: munLimit, confrontos: corrida?.confrontos, ultimaPesquisa: corrida?.ultima, oficial };
+    return { indice: munis.indice(), arquivo, disputa, cenario: munCenario, filtro: munFiltro, limit: munLimit, confrontos: corrida?.confrontos, ultimaPesquisa: corrida?.ultima, oficial, mapa: { pontos: munPontos.pontos(), geo: mapa, sel: munSel } };
   };
   const estadoMun = (): EstadoMun => ({ ctx: ctx!, turno, snap, nac, indice: munis.indice(), disputa: munis.disputa(ctx!), arquivo: munis.arquivo(ctx!), simulado: simAtivo(), idSim: sim.idDe });
   const chanceDe = () => (ctx && (vista === "chance" || cheia()) && UMA_VAGA.has(ctx.cargo) ? chanceProps(estadoMun(), leitorChance) : null);
@@ -278,7 +280,8 @@ export function mountApuracao(el: HTMLElement) {
   };
   const seguirMapa = () => {
     if (vista === "noite") carregarMundo(); // the one map has the world behind Brazil, for governors too
-    if (vista === "mapa" || vista === "noite" || (cheia() && ctx?.cargo === "Presidente")) carregarMapa();
+    if (vista === "mapa" || vista === "noite" || vista === "municipios" || (cheia() && ctx?.cargo === "Presidente")) carregarMapa();
+    if (vista === "municipios") munPontos.carregar();
     if (simAtivo()) return;
     if (nacional()) brasil.follow(ctx!.cargo); else { brasil.stop(); nac = null; }
   };
@@ -319,7 +322,7 @@ export function mountApuracao(el: HTMLElement) {
   };
   const copiarLink = async (b: HTMLElement) => {
     if (!ctx) return;
-    const url = `${location.origin}${location.pathname}${codificar({ cargo: ctx.cargo, uf: ctx.uf, vista, turno: turnoDe(ctx.cargo, turno), passo: simAtivo() ? ui.passo() : undefined })}`;
+    const url = `${location.origin}${caminhoCurto({ cargo: ctx.cargo, uf: ctx.uf, vista, turno: turnoDe(ctx.cargo, turno), passo: simAtivo() ? ui.passo() : undefined })}`;
     let ok = true;
     try { await navigator.clipboard.writeText(url); } catch { ok = false; }
     if (!ok) { history.replaceState(null, "", url); } // no clipboard: the address bar now holds the link
@@ -336,7 +339,7 @@ export function mountApuracao(el: HTMLElement) {
   });
 
   el.addEventListener("click", (e) => {
-    const t = (e.target as Element).closest<HTMLElement>("[data-vista], [data-turno], [data-modo-mapa], [data-uf], [data-abrir-uf], [data-mun-modo], [data-mun-uf], [data-fx-pref], [data-demo-toggle], [data-demo], #apu-mais, #mun-mais, #mv-mais, #bu-mais");
+    const t = (e.target as Element).closest<HTMLElement>("[data-vista], [data-turno], [data-modo-mapa], [data-uf], [data-abrir-uf], [data-mun-modo], [data-mun-uf], [data-mun-pt], [data-fx-pref], [data-demo-toggle], [data-demo], #apu-mais, #mun-mais, #mv-mais, #bu-mais");
     if (!t) return;
     if (fx.clique(t)) return;
     if (t.id === "apu-mais") { limit += PAGE; paint(); }
@@ -344,6 +347,7 @@ export function mountApuracao(el: HTMLElement) {
     else if (t.id === "mv-mais") { maisVotadosLimite = LIMITE_MAXIMO; paint(); }
     else if (t.id === "mun-mais") { munLimit += PAGE_MUN; paint(); }
     else if (t.dataset.munModo) { munCenario = { modo: t.dataset.munModo as Cenario["modo"], alvo: t.dataset.alvo ? Number(t.dataset.alvo) : munCenario.alvo }; munLimit = PAGE_MUN; paint(); }
+    else if (t.dataset.munPt) { munSel = munSel === t.dataset.munPt ? null : t.dataset.munPt; paint(); }
     else if (t.dataset.munUf) { munFiltro = { ...munFiltro, uf: munFiltro.uf === t.dataset.munUf ? "" : t.dataset.munUf }; munLimit = PAGE_MUN; paint(); }
     else if (t.dataset.turno) {
       const novo: Turno = t.dataset.turno === "2" ? 2 : 1;
@@ -400,7 +404,7 @@ export function mountApuracao(el: HTMLElement) {
       turno = lido;
       if (mudou) { brasil.stop(); nac = null; }
       const outra = mudou || !ctx || ctx.cargo !== next.cargo || ctx.uf !== next.uf;
-      if (outra) { zerarSessao(); munFiltro = { uf: "", busca: "" }; munLimit = PAGE_MUN; fx.reiniciar(); }
+      if (outra) { zerarSessao(); munSel = null; munFiltro = { uf: "", busca: "" }; munLimit = PAGE_MUN; fx.reiniciar(); }
       if (!ctx || ctx.cargo !== next.cargo) selUf = null; // the national map keeps its selection when only the state of the ballot changes
       ctx = next;
       const ef = turnoDe(next.cargo, turno);

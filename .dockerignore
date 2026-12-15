@@ -1,6 +1,7 @@
 # Allowlist: only the static site and its server go into the image.
 *
 !src/radar/serve.ts
+!src/radar/previa.ts
 !src/radar/aovivo/
 !web/
 web/*.test.ts

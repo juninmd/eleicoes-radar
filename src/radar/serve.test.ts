@@ -130,3 +130,17 @@ describe("static server", () => {
     expect((await get("/nao-existe.js")).status).toBe(404);
   });
 });
+
+describe("installable app", () => {
+  test("the manifest is served, allowed by the CSP, and its icons exist", async () => {
+    const r = await get("/manifest.webmanifest");
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-security-policy")).toContain("manifest-src 'self'");
+    const m = (await r.json()) as { icons: { src: string }[] };
+    for (const i of m.icons) expect((await get(`/${i.src}`)).status).toBe(200);
+  });
+  test("the home page carries a manifest link and og tags in <head>", async () => {
+    const [head] = (await (await get("/")).text()).split("</head>");
+    for (const t of ['<link rel="manifest"', 'property="og:title"', 'property="og:image"']) expect(head).toContain(t);
+  });
+});

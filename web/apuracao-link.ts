@@ -14,6 +14,9 @@ export function codificar(v: Visao): string {
   return `#apuracao?${q}`;
 }
 
+// The same view as a short link the server answers with its own title and image (src/radar/previa.ts), then sends to the hash.
+export const caminhoCurto = (v: Visao) => `/c/apuracao${codificar(v).slice("#apuracao".length)}`;
+
 // Anything unknown or malformed is dropped (a hand-edited link must not reach the TSE URL builder or the player). `passos`: length of the simulated night.
 export function decodificar(hash: string, passos: number): Visao | null {
   const m = /^#apuracao\?(.*)$/.exec(hash);

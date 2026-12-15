@@ -3,10 +3,11 @@ import { ligarTema } from "./tema.js";
 import { displayName, h, int, moneyShort, pct, slug, STATUS } from "./format.js";
 import { countUp } from "./hero.js";
 import { renderDossier } from "./dossier.js";
+import { preencherVotos } from "./dossie-votos.js";
 import { isPicked, normalizeCola, seatsOf, togglePick } from "./cola.js";
 import type { Ballot } from "./cola.js";
 import { colaHtml, mountColaButtons } from "./cola-view.js";
-import { candHash, isCandHash, parseCandLink } from "./cand-link.js";
+import { candCaminho, candHash, isCandHash, parseCandLink } from "./cand-link.js";
 import { abaSobDemanda, quandoPronta } from "./abas-sob-demanda.js";
 import { PAN_MODES } from "./pan-modos.js";
 import { createFornecedores, ufsPendentes } from "./fornecedores-carga.js";
@@ -242,7 +243,10 @@ function renderDossierPanel() {
   const c = state.cands.find((x) => x.id === state.open);
   panel.hidden = !c;
   document.body.classList.toggle("has-dossie", !!c);
-  if (c) panel.innerHTML = renderDossier(c, score(c.ind, state.weights), isPicked(state.cola, c), state.agenda, avatar(c, "lg"), state.exp, estadoForn(c));
+  if (c) {
+    panel.innerHTML = renderDossier(c, score(c.ind, state.weights), isPicked(state.cola, c), state.agenda, avatar(c, "lg"), state.exp, estadoForn(c));
+    void preencherVotos(panel);
+  }
 }
 
 // The supplier sidecar is read only by the dossier and the network: it loads after the list, or at once when one of them asks first.
@@ -569,8 +573,7 @@ function bind() {
     if (!t) return;
     if (t.dataset.limparFiltros !== undefined) { resetFiltros(); return; }
     if (t.dataset.copyCand) {
-      const u = new URL(location.href);
-      u.hash = candHash(t.dataset.copyCand, state.uf);
+      const u = new URL(candCaminho(t.dataset.copyCand, state.uf), location.origin);
       const copiado = () => avisoCopia(t, "Copiado!", "Link copiado.");
       const falhou = () => avisoCopia(t, COPIAR_LINK, "Não foi possível copiar. O link já está na barra de endereço: copie daí.");
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(u.href).then(copiado, falhou);
