@@ -1,0 +1,298 @@
+/* Ao vivo, 2º turno: a contagem em números, o caminho para a frente, onde falta apurar e as pesquisas do par.
+   Mesmo vocabulário visual dos blocos da previsão (tokens da urna, cartões --surface, números em mono). */
+.live-pq, .live-cm, .live-fa { padding: 9px 11px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); min-width: 0; }
+.live-pq h3, .live-cm h3, .live-fa h3 { margin: 0 0 6px; font: 900 18px/1 var(--display); text-transform: uppercase; }
+.live-pq h3 small, .live-cm h3 small, .live-fa h3 small { display: block; margin-top: 3px; font: 500 10px var(--mono); color: var(--muted); text-transform: none; letter-spacing: 0; }
+.live-pq .key, .live-fa .key { background: var(--c); }
+
+/* contagem em números */
+.live-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+@media (min-width: 1100px) { .live-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.live-kpis > div { padding: 6px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); min-width: 0; }
+.live-kpis dt { font: 500 9.5px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.live-kpis dd { margin: 2px 0 0; font: 900 clamp(16px, 1.5vw, 21px)/1 var(--display); font-variant-numeric: tabular-nums; }
+.live-kpis dd small { display: block; margin-top: 3px; font: 500 10px/1.2 var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* caminho para a frente */
+.cm-txt { margin: 0 0 8px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.cm-txt b { color: var(--ink); }
+.cm-prog { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 10%, var(--sunk)); overflow: hidden; }
+.cm-prog i { display: block; height: 100%; background: linear-gradient(90deg, #7c3aed, #c4b5fd); }
+.cm-prog-t { display: flex; justify-content: space-between; gap: 8px; margin: 0; font: 500 11px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.cm-prog-t b { color: var(--ink); }
+.cm-trk { position: relative; height: 24px; border-radius: 8px; background: var(--sunk); border: 1px solid var(--line); overflow: hidden; }
+.cm-basta { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--c) 26%, transparent); }
+.cm-50 { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: 0.4; }
+.cm-m { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+.cm-tem { border: 3px solid var(--c); border-radius: 50%; background: var(--surface); }
+.cm-prec { background: var(--c); transform: rotate(45deg) scale(0.85); border-radius: 2px; }
+.cm-esp { background: #8b5cf6; border: 3px solid var(--surface); border-radius: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; }
+.cm-eixo { position: relative; height: 15px; font: 500 10px var(--mono); color: var(--muted); }
+.cm-eixo span { position: absolute; translate: -50% 0; white-space: nowrap; }
+.cm-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 6px; padding: 0; list-style: none; font: 500 11px var(--mono); color: var(--ink-2); }
+.cm-leg li { display: inline-flex; align-items: center; gap: 6px; }
+.cm-leg i { position: static; margin: 0; flex: none; width: 12px; height: 12px; }
+.cm-leg .cm-esp { width: 14px; height: 14px; }
+.live-cm .muted.small { margin: 0; font-size: 10.5px; line-height: 1.35; }
+
+/* onde falta apurar */
+.fa-placar { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 0 0 6px; padding: 0; list-style: none; font: 500 11px var(--mono); color: var(--ink-2); }
+.fa-placar li { display: inline-flex; align-items: center; gap: 5px; }
+.fa-placar b { color: var(--ink); }
+.fa-bar { display: flex; gap: 1px; height: 16px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--sunk); }
+.fa-bar span { display: block; min-width: 3px; }
+.fa-lista { display: grid; gap: 0; margin: 6px 0 4px; padding: 0; list-style: none; }
+.fa-lista li { display: grid; grid-template-columns: 34px minmax(0, 1.5fr) minmax(36px, 0.7fr) 80px; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+.fa-lista li:last-child { border-bottom: 0; }
+.fa-uf { font: 900 16px/1 var(--display); letter-spacing: 0.02em; }
+.fa-uf abbr { text-decoration: none; }
+.fa-lid { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.fa-lid .key { flex: none; }
+.fa-av { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.fa-av i { display: block; height: 100%; background: linear-gradient(90deg, #7c3aed, #c4b5fd); }
+.fa-n { white-space: nowrap; text-align: right; font: 700 12px var(--mono); font-variant-numeric: tabular-nums; }
+.fa-lista li.vel { opacity: 0.72; }
+.fa-lista li.vel .fa-uf::after { content: "*"; color: var(--muted); }
+.fa-vel-txt { margin: 6px 0 0; font-size: 11.5px; }
+.fa-n small { display: block; font: 500 9.5px var(--mono); color: var(--muted); }
+.live-fa .muted.small { margin: 0; font-size: 10.5px; line-height: 1.35; }
+
+/* pesquisas do par: uma linha por instituto, todas na mesma régua de 0 a 100% do primeiro nome */
+.live-pq { --pq-cols: minmax(96px, 128px) minmax(0, 1fr) 100px; }
+.pq-resumo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font: 700 clamp(14px, 1.3vw, 17px)/1.1 var(--display); text-transform: uppercase; }
+.pq-lado { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-variant-numeric: tabular-nums; }
+.pq-lado b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pq-x { color: var(--muted); font: 500 12px var(--mono); }
+.pq-sub { margin: 3px 0 6px; font: 500 11px var(--mono); color: var(--ink-2); }
+.pq-sub b { color: var(--ink); }
+.pq-delta { position: relative; white-space: nowrap; } /* positioned so its .sr text is clipped here and cannot widen the page */
+.pq-eixo { display: grid; grid-template-columns: var(--pq-cols); column-gap: 8px; margin-bottom: 2px; font: 500 10px var(--mono); color: var(--muted); }
+.pq-ext { display: flex; justify-content: space-between; gap: 6px; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+.pq-ext span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pq-ticks { position: relative; height: 13px; }
+.pq-ticks span { position: absolute; translate: -50% 0; white-space: nowrap; }
+.pq-ticks .m { color: var(--ink-2); font-weight: 700; }
+.pq-lista { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.pq-lista li { display: grid; grid-template-columns: var(--pq-cols); column-gap: 8px; align-items: center; min-height: 23px; }
+.pq-inst { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 5px; min-width: 0; line-height: 1.1; }
+.pq-inst b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.pq-inst small { flex: none; }
+.pq-inst small { font: 500 9.5px var(--mono); color: var(--muted); white-space: nowrap; }
+.pq-inst .pq-det { flex: 1 0 100%; overflow: hidden; text-overflow: ellipsis; font-size: 9px; }
+.pq-trk { position: relative; height: 18px; border-radius: 6px; background: var(--sunk); border: 1px solid var(--line); }
+.pq-50, .pq-med, .pq-ap { position: absolute; top: -1px; bottom: -1px; width: 2px; margin-left: -1px; }
+.pq-50 { left: 50%; background: var(--ink); opacity: 0.3; }
+.pq-med { background: repeating-linear-gradient(180deg, #8b5cf6 0 4px, transparent 4px 7px); width: 3px; }
+.pq-ap { background: var(--ink); width: 3px; box-shadow: 0 0 0 1px var(--surface); }
+.pq-pt { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--c, var(--muted)); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--c, var(--muted)); }
+.pq-val { display: flex; justify-content: flex-end; align-items: baseline; gap: 5px; font: 700 12px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pq-val small { font: 500 9.5px var(--mono); color: var(--muted); }
+.pq-leg { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 6px 0 4px; padding: 0; list-style: none; font: 500 10.5px var(--mono); color: var(--ink-2); }
+.pq-leg li { display: inline-flex; align-items: center; gap: 6px; }
+.pq-leg i { position: static; display: inline-block; margin: 0; flex: none; }
+.pq-leg .pq-pt { background: var(--ink-2); box-shadow: none; }
+.pq-leg .pq-med, .pq-leg .pq-ap { height: 12px; top: auto; bottom: auto; }
+.pq-nota { margin: 2px 0 0; font-size: 10.5px; line-height: 1.35; }
+
+/* Colunas: os blocos novos dividem a altura do palco; a lista de estados estica as linhas em vez de deixar vazio. */
+.live-col-hero .live-kpis { flex: none; }
+.live-col-hero .live-cm { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.live-col-hero .live-cm > * { margin-block: 0; }
+.live-col-mapa .live-noite { flex: 0 0 auto; }
+.live-col-mapa .live-fa { flex: 1; display: flex; flex-direction: column; }
+.live-col-mapa .fa-lista { flex: 1; grid-auto-rows: minmax(0, 1fr); }
+.live-col-prev .live-pq, .live-col-hero .live-pq { flex: none; }
+.pq-det-lista > summary { cursor: pointer; margin: 4px 0; font: 700 11px var(--mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.pq-det-lista[open] > summary { margin-bottom: 6px; }
+
+/* os dois finalistas do 2º turno em destaque */
+.live-fin { padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.live-fin h3 { margin: 0 0 8px; font: 900 18px/1 var(--display); text-transform: uppercase; }
+.live-fin h3 small { margin-left: 6px; font: 500 10px var(--mono); color: var(--muted); text-transform: none; }
+.fin-par { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; }
+.fin-lado { display: grid; justify-items: center; gap: 2px; padding: 8px 6px; border-radius: var(--r-md); border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 10%, var(--surface)); min-width: 0; text-align: center; }
+.fin-lado b { font: 900 clamp(15px, 1.5vw, 19px)/1.1 var(--display); text-transform: uppercase; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fin-lado small { font: 500 10px var(--mono); color: var(--muted); }
+.fin-lado span { font: 900 22px/1 var(--display); font-variant-numeric: tabular-nums; }
+.fin-x { font: 900 20px var(--display); color: var(--muted); }
+.live-fin .muted.small { margin: 6px 0 0; font-size: 10.5px; }
+
+/* Rodape do palco: o carimbo do TSE e a linha de quem foi eleito, lado a lado, sem tomar altura das colunas. */
+.live-rodape { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: inherit; align-items: stretch; }
+.live-rodape .live-resultado, .live-rodape .live-noite-eleitos { min-height: 0; max-height: 230px; overflow: auto; }
+.live-rodape .live-resultado { display: flex; flex-direction: column; }
+.live-rodape .live-resultado ul { max-height: none; }
+@media (max-width: 980px) { .live-rodape { order: 3; grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 520px) {
+  .live-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .live-pq { --pq-cols: minmax(76px, 92px) minmax(0, 1fr) 58px; }
+  .pq-lista li { min-height: 32px; }
+  .pq-inst .pq-det { display: none; }
+  .pq-val { flex-direction: column; align-items: flex-end; gap: 0; }
+  .fa-lista li { grid-template-columns: 30px minmax(0, 1.4fr) minmax(28px, 0.5fr) 66px; gap: 6px; }
+}
+
+/* Curva da apuracao na coluna do duelo: legivel (com as linhas das pesquisas) e sem os paragrafos de ajuda, que ficam na aba Apuracao. */
+@media (max-width: 980px) {
+  .live-col-hero .apu-evo { max-height: none; width: 100%; height: auto; }
+  .live-col-hero .live-hero .apu-evo-txt ~ .muted.small { display: none; }
+  .live-col-hero .live-hero .apu-evo-txt { margin: 2px 0 0; gap: 2px 10px; font-size: 11px; }
+  .live-col-hero .live-hero .apu-evo-txt li { padding: 0; }
+}
+
+/* Rodape enxuto: sem marcacao do TSE e sem eleitos ainda, cada caixa e uma linha. */
+.live-rodape .live-resultado, .live-rodape .live-noite-eleitos { padding: 8px 11px; }
+.live-rodape h3 { margin: 0 0 4px; }
+.live-rodape .live-resultado p, .live-rodape .live-noite-eleitos .empty { margin: 0; padding: 4px 8px; min-height: 0; font-size: 12.5px; line-height: 1.35; }
+
+
+/* Escopo de um estado (sem previsao nem pesquisas nacionais): duas colunas dividem a largura em vez de deixar a terceira vazia. */
+@media (min-width: 981px) {
+  .live-palco.sem-prev { grid-template-columns: minmax(320px, 1fr) minmax(340px, 1.1fr); }
+}
+
+/* O mapa ocupa a largura da coluna (antes encolhia para 440 px porque a altura vinha do flex) e a altura segue a proporcao, com teto. */
+@media (min-width: 641px) {
+  .live-col-mapa .live-noite .nt-mapa { flex: none; width: 100%; height: auto; aspect-ratio: 16 / 11; max-height: min(52vh, 440px); min-height: 280px; }
+}
+/* Exterior: o mundo é largo (2,5 : 1). No quadro 16:11 de uma coluna sobravam faixas pretas em cima e embaixo, a coluna da direita ficava vazia e o
+   cartão do exterior caía para baixo do mapa. Aqui o palco vira uma coluna, o mapa usa a faixa toda e o cartão fica ao lado. */
+.live-palco.exterior { grid-template-columns: minmax(0, 1fr); }
+.live-palco.exterior .live-col-mapa .live-noite .nt-mapa { aspect-ratio: 2.1 / 1; min-height: 190px; max-height: min(60vh, 520px); }
+@media (max-width: 640px) { .live-palco.exterior .live-col-mapa .live-noite .nt-mapa { min-height: 250px; } } /* os 3 botões de zoom empilhados (~136 px) não cabem em 190 */
+@media (min-width: 981px) {
+  .live-palco.exterior .nt-corpo { flex-direction: row; align-items: stretch; }
+  .live-palco.exterior .nt-palco { flex: 1 1 0; min-width: 0; }
+  .live-palco.exterior .nt-lado { flex: 0 0 clamp(300px, 30%, 420px); align-content: start; }
+}
+.live-noite .nt-palco { align-self: stretch; } /* .nt-corpo alinha ao inicio: sem isto o palco encolhia ao tamanho do mapa */
+
+/* Barra lateral de acontecimentos: coluna fixa à direita em tela larga; abaixo disso, painel recolhível acima do palco. */
+.live-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.live-feed { min-width: 0; }
+.live-feed-d { padding: 8px 11px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.live-feed-d summary { cursor: pointer; font: 900 16px/1.2 var(--display); text-transform: uppercase; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.live-feed-d summary small { font: 500 10px var(--mono); color: var(--muted); text-transform: none; }
+.live-feed-d summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.live-feed-d ol { list-style: none; margin: 8px 0; padding: 0; max-height: 40vh; overflow-y: auto; }
+.live-feed-d li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 6px; padding: 6px 0 6px 8px; font-size: 12.5px; line-height: 1.35; border-top: 1px solid var(--line); border-left: 3px solid transparent; }
+.live-feed-d li:first-child { border-top: 0; }
+.live-feed-d li.virada { border-left-color: #f59e0b; }
+.live-feed-d li.eleito { border-left-color: var(--confirma); }
+.live-feed-d li.marco { border-left-color: var(--line); }
+.live-feed-d time { font: 600 11px var(--mono); color: var(--muted); padding-top: 1px; }
+.live-feed-d em { font: 700 10px var(--mono); font-style: normal; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.live-feed-d .muted.small { margin: 0; font-size: 10.5px; line-height: 1.35; }
+.live-feed-d summary { list-style: none; }
+.live-feed-d summary::-webkit-details-marker { display: none; }
+.live-feed-d summary::after { content: "Ocultar"; margin-left: auto; padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; font: 700 10px/1.4 var(--mono); text-transform: uppercase; color: var(--ink-2); }
+.live-feed-d:not([open]) summary::after { content: "Mostrar"; }
+.live-feed-d:not([open]) { padding-block: 6px; }
+@media (min-width: 1500px) {
+  .live-corpo { grid-template-columns: minmax(0, 1fr) 300px; }
+  .live-feed { order: 2; position: sticky; top: 8px; }
+  .live-feed-d ol { max-height: calc(100vh - 160px); }
+  /* oculto: vira um trilho fino e o palco ganha a largura */
+  .live-corpo:has(.live-feed-d:not([open])) { grid-template-columns: minmax(0, 1fr) 40px; }
+  .live-feed-d:not([open]) { padding: 10px 4px; }
+  .live-feed-d:not([open]) summary { writing-mode: vertical-rl; justify-content: flex-end; gap: 10px; }
+  .live-feed-d:not([open]) summary small { display: none; }
+  .live-feed-d:not([open]) summary::after { margin: 0; padding: 8px 2px; }
+}
+
+
+/* onda de votos: cada regiao puxa o placar para um lado; a barra usa uma escala so */
+.live-onda { padding: 9px 11px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); min-width: 0; }
+.live-onda h3 { margin: 0 0 6px; font: 900 18px/1 var(--display); text-transform: uppercase; }
+.live-onda h3 small { display: block; margin-top: 3px; font: 500 10px var(--mono); color: var(--muted); text-transform: none; letter-spacing: 0; }
+.on-topo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 0 0 4px; font: 500 11px var(--mono); color: var(--ink-2); }
+.on-topo b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.on-lista { margin: 0 0 4px; padding: 0; list-style: none; }
+.on-lista li { display: grid; grid-template-columns: minmax(92px, 0.9fr) minmax(0, 0.8fr) minmax(130px, 1.3fr); gap: 4px 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+.on-lista li:last-child { border-bottom: 0; }
+.on-reg b { font: 900 15px/1 var(--display); text-transform: uppercase; }
+.on-reg small, .on-tend { display: block; font: 500 10px var(--mono); color: var(--muted); }
+.on-ef { position: relative; height: 22px; }
+.on-ef::before { content: ""; position: absolute; inset: 0 auto 0 50%; border-left: 1px solid var(--ink-2); opacity: 0.5; }
+.on-ef i { position: absolute; top: 4px; bottom: 4px; border-radius: 3px; }
+.on-ef b { position: absolute; top: 50%; translate: 0 -50%; font: 700 11px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.live-onda .muted.small { margin: 0; font-size: 10.5px; line-height: 1.35; }
+@media (max-width: 520px) { .on-lista li { grid-template-columns: minmax(84px, 1fr) minmax(110px, 1.2fr); } .on-tend { grid-column: 1 / -1; order: 3; } }
+
+/* diferenca para a pesquisa, no cartao de cada candidato */
+.live-dif { display: block; font: 500 10px var(--mono); color: var(--muted); }
+.live-dif b { font-size: 11px; }
+.live-dif.acima b { color: #12875f; }
+.live-dif.abaixo b { color: #e5484d; }
+
+/* barra de disputa em destaque: mais alta, com o % de cada lado dentro e a media das pesquisas tracejada */
+.live-hero .apu-duelo-bar { height: 38px; }
+.live-hero .apu-duelo-bar .seg { display: flex; align-items: center; padding-inline: 12px; color: #fff; font: 900 18px/1 var(--display); font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; }
+.live-hero .apu-duelo-bar .seg:nth-child(2) { justify-content: flex-end; }
+.apu-duelo-pesq { position: absolute; top: -2px; bottom: -2px; width: 0; border-left: 2px dashed var(--ink-2); }
+
+
+/* Duelo em largura total: foto ao lado do nome e dos numeros, espelhado no outro finalista; a faixa fica baixa e a barra de disputa ganha o foco. */
+@media (min-width: 981px) {
+  .live-col-hero .live-duel { grid-template-columns: minmax(0, 1fr) minmax(70px, auto) minmax(0, 1fr); gap: clamp(8px, 1.5vw, 24px); padding-block: 4px; }
+  .live-col-hero .live-side { display: grid; grid-template-columns: clamp(96px, 9vw, 150px) minmax(0, 1fr); column-gap: clamp(10px, 1.4vw, 22px); row-gap: 3px; align-content: center; justify-items: start; text-align: left; padding: 14px 18px; }
+  .live-col-hero .live-side.b { grid-template-columns: minmax(0, 1fr) clamp(96px, 9vw, 150px); justify-items: end; text-align: right; }
+  .live-col-hero .live-side .live-foto { grid-column: 1; grid-row: 1 / span 6; align-self: center; justify-self: stretch; }
+  .live-col-hero .live-side.b .live-foto { grid-column: 2; }
+  .live-col-hero .live-side > :not(.live-foto) { grid-column: 2; }
+  .live-col-hero .live-side.b > :not(.live-foto) { grid-column: 1; }
+  .live-col-hero .live-side .av { width: 100%; }
+  .live-col-hero .live-side-nome { margin-top: 0; font-size: clamp(22px, 2.6vw, 38px); }
+  .live-col-hero .live-big { font-size: clamp(56px, 6.5vw, 104px); }
+  .live-col-hero .live-vs-x { font-size: clamp(30px, 3.4vw, 52px); }
+  .live-col-hero .apu-duelo-bar { height: 44px; }
+  .live-col-hero .apu-duelo-bar .seg { font-size: 22px; }
+}
+
+/* Bloco do Presidente compacto (metade da altura): titulo, progresso e hora na mesma linha; duelo e barra enxutos; as explicacoes saem (o leitor ja le a diferenca no VS e nos KPIs). Vale em tela larga e no celular deitado. */
+@media (min-width: 981px), (orientation: landscape) and (max-height: 520px) {
+  .live-col-hero .live-hero { display: grid; grid-template-columns: auto minmax(60px, 1fr) auto; align-items: center; gap: 6px 14px; padding: 10px 14px; }
+  .live-col-hero .live-hero > * { grid-column: 1 / -1; }
+  .live-col-hero .live-hero > header, .live-col-hero .live-hero > .apu-prog, .live-col-hero .live-hero > .exp-meta { grid-column: auto; }
+  .live-col-hero .live-hero h3 { font-size: 22px; }
+  .live-col-hero .live-hero .exp-meta { margin: 0; font-size: 11px; white-space: nowrap; }
+  .live-col-hero .live-hero .apu-prog { height: 8px; }
+  .live-col-hero .live-barra, .live-col-hero .apu-duelo-leg, .live-col-hero .apu-duelo .exp-read,
+  .live-col-hero .live-hero > h4, .live-col-hero .live-hero > .muted.small:last-child { display: none; }
+  .live-col-hero .live-hero > h4:has(~ .apu-evo) { display: block; }
+  .live-col-hero .apu-evo { max-height: 90px; width: 100%; }
+  .live-col-hero .apu-duelo { gap: 4px; }
+}
+@media (min-width: 981px) {
+  .live-col-hero .live-duel { padding-block: 0; }
+  .live-col-hero .live-side { grid-template-columns: clamp(60px, 5.5vw, 88px) minmax(0, 1fr); padding: 8px 14px; row-gap: 0; }
+  .live-col-hero .live-side.b { grid-template-columns: minmax(0, 1fr) clamp(60px, 5.5vw, 88px); }
+  .live-col-hero .live-side-nome { font-size: clamp(18px, 2vw, 28px); line-height: 1.05; }
+  .live-col-hero .live-big { font-size: clamp(40px, 4.4vw, 64px); line-height: 1; }
+  .live-col-hero .live-vs-x { font-size: clamp(22px, 2.4vw, 34px); }
+  .live-col-hero .apu-duelo-bar { height: 36px; }
+  .live-col-hero .apu-duelo-bar .seg { font-size: 19px; }
+}
+
+/* Celular deitado: duas colunas no palco e KPIs numa linha so. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 980px) {
+  .live-palco { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .live-col-hero, .live-rodape { grid-column: 1 / -1; }
+  .live-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .live-kpis dd small { display: none; }
+  .live-col-hero .live-duel { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .live-col-hero .live-side { grid-template-columns: 56px minmax(0, 1fr); justify-items: start; text-align: left; column-gap: 8px; align-content: center; }
+  .live-col-hero .live-side.b { grid-template-columns: minmax(0, 1fr) 56px; justify-items: end; text-align: right; }
+  .live-col-hero .live-side .live-foto { grid-column: 1; grid-row: 1 / span 5; align-self: center; justify-self: stretch; }
+  .live-col-hero .live-side.b .live-foto { grid-column: 2; }
+  .live-col-hero .live-side > :not(.live-foto) { grid-column: 2; }
+  .live-col-hero .live-side.b > :not(.live-foto) { grid-column: 1; }
+  .live-col-hero .live-side .av { width: 100%; height: auto; aspect-ratio: 4 / 5; }
+  .live-col-hero .live-side-esp, .live-col-hero .live-side-votos { display: none; }
+  .live-col-hero .live-big { font-size: 34px; }
+  .live-col-hero .live-side-nome { font-size: 15px; }
+  .live-col-hero .apu-duelo-bar { height: 28px; }
+  .live-col-hero .apu-duelo-bar .seg { font-size: 15px; }
+  .live-col-mapa .live-noite .nt-mapa { max-height: 70vh; min-height: 200px; }
+}
