@@ -24,6 +24,14 @@ describe("csv", () => {
     expect(parseNumber("216.3")).toBe(216.3);
     expect(parseNumber("#NULO")).toBe(0);
   });
+
+  test("dotted thousands without cents are read as thousands, not zero", () => {
+    expect(parseNumber("1.234.567")).toBe(1234567);
+    expect(parseNumber("1.234")).toBe(1234);
+    expect(parseNumber("12.345")).toBe(12345);
+    expect(parseNumber("1234.56")).toBe(1234.56);
+    expect(parseNumber("lixo")).toBe(0);
+  });
 });
 
 describe("stats", () => {

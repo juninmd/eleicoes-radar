@@ -89,10 +89,15 @@ export function* parseCsv(text: string, delimiter = ";"): Generator<Row> {
 export const decodeLatin1 = (buf: Uint8Array | ArrayBuffer) => new TextDecoder("latin1").decode(buf);
 
 // "1.234,56" (pt-BR) and "1234.56" both appear across sources.
+// Dot-only grouping (1-3 leading digits, groups of 3) is read as thousands: "1.234" = 1234.
+// Up to two decimals ("216.3", "1234.56") stay decimal; values like "12.3456" are not grouping either.
 export function parseNumber(s: string | undefined): number {
   if (!s) return 0;
   const t = s.trim();
   if (t === "" || t === "#NULO" || t === "#NE") return 0;
-  const n = t.includes(",") ? Number(t.replace(/\./g, "").replace(",", ".")) : Number(t);
+  let normalized = t;
+  if (t.includes(",")) normalized = t.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) normalized = t.replace(/\./g, "");
+  const n = Number(normalized);
   return Number.isFinite(n) ? n : 0;
 }
