@@ -82,6 +82,7 @@ bun run radar:fetch       # dados abertos da Câmara
 # baixe os zips do TSE para data/tse/ (lista em docs/dados.md)
 bun run radar:build       # gera web/data/ (4 a 9 min)
 bun run radar:panorama    # agregados das abas Partidos, Dinheiro e Perfil
+bun run radar:camara      # aba Câmara: votações, pauta e tramitação (~3 min, independe do build)
 bun run radar:serve       # http://127.0.0.1:4173
 ```
 
@@ -178,7 +179,7 @@ flowchart LR
 
 ## Desenvolver
 
-Requer Bun 1.3 (a imagem usa `oven/bun:1.3.13-slim`). Node 24 só para `bun run screenshots`: o Playwright não abre o Chromium sob o Bun no Windows.
+Requer Bun 1.3 (a imagem usa `oven/bun:1.3.13-alpine`). Node 24 só para `bun run screenshots`: o Playwright não abre o Chromium sob o Bun no Windows.
 
 ```sh
 bun install                    # dependências
@@ -192,11 +193,14 @@ bun run radar:suppliers        # CNPJ dos fornecedores na Receita (sem chave; re
 bun run radar:bu 2026 SP       # (opcional) Boletim de Urna oficial do 1º turno -> web/data/bu/
 bun run radar:build            # gera web/data/ (uf/<UF>.json, fotos/, expectativa.json, meta.json)
 bun run radar:panorama         # web/data/panorama.json (sempre depois do build)
+bun run radar:camara           # aba Câmara -> web/data/camara/{painel,partidos,fotos}.json (~3 min)
 bun run radar:geo              # (uma vez) malha dos estados do IBGE -> web/mapa-uf.json (versionado)
 bun run radar:geo-mundo        # (uma vez) contornos do mapa-múndi (Natural Earth) -> web/mapa-mundo.json (versionado)
 bun run radar:mun-hist <ano>   # Presidente e Governador por município (2002-2026), um ano por vez -> data/hist/mun-<ano>.json
 bun run radar:mun-backtest     # ajuste e erros do 2º turno por município (2002-2022) -> data/municipal-modelo.json
 bun run radar:municipal        # 1º turno de 2026 por município das disputas com 2º turno -> web/data/municipal/ (vista "Cidades")
+bun run radar:auditoria        # (opcional; requer docs/forense) -> web/data/auditoria/ (aba Auditoria)
+bun run radar:brand            # regenera ícones/og.png a partir de web/favicon.svg
 bun run radar:serve            # http://127.0.0.1:4173 (saúde: /health)
 bun run css                    # regenera web/app.css depois de editar uma folha .css
 bun test src/radar web         # testes
