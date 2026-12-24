@@ -2,6 +2,7 @@
 // them). Same rules as createFeed: injected clock/network/visibility, a token against stale answers,
 // a failing state keeps its last numbers, and a renderer error never stops the cycle.
 import { esperaComRecuo, HttpError, loadResultado, maisRecente, POLL_MS } from "./apuracao-feed.js";
+import { POLL_ENCERRADO_MS, todasEncerradas } from "./apuracao-ritmo.js";
 import type { FeedStatus, Loader, Timers } from "./apuracao-feed.js";
 import { tseUrl } from "./apuracao-tse.js";
 import type { Apuracao, Cargo } from "./apuracao-tse.js";
@@ -67,7 +68,9 @@ export function createBrasilFeed({ load = loadResultado, url = tseUrl, onChange,
     falhas = !estados.includes("ok") && estados.includes("erro") ? falhas + 1 : 0;
     snap = { ...snap, ciclo: snap.ciclo + 1, buscadoEm: now() };
     notify();
-    timer = timers.set(tick, esperaComRecuo(every, falhas));
+    // A state with no such race (a governor elected in the 1st round has no runoff file) answers 404 forever: it does not keep the others busy.
+    const encerrou = todasEncerradas(Object.values(snap.ufs).filter((u) => u.dados || u.status !== "ausente").map((u) => u.dados), now());
+    timer = timers.set(tick, esperaComRecuo(encerrou ? POLL_ENCERRADO_MS : every, falhas));
   }
 
   return {

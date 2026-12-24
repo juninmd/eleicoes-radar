@@ -36,7 +36,7 @@ Abaixo desses controles ficam três botões (`web/apuracao-aviso.ts`, `apuracao-
 - **Copiar link**: `#apuracao?c=<cargo>&uf=<uf>&v=<visão>&t=2&s=<passo>`. Dados reais abrem ao vivo; `s` só existe na simulação e abre pausada naquele momento da noite.
 - **Rodar disputas** (só em tela cheia): Presidente, Governador e Senador do estado do eleitor, a cada 20 s.
 
-A consulta de cada arquivo é adaptativa (`apuracao-ritmo.ts#intervaloDe`): 30 s a partir de 90% das seções, 60 s no meio, 2 min com apuração concluída ou arquivo parado há mais de 10 min.
+A consulta de cada arquivo é adaptativa (`apuracao-ritmo.ts#intervaloDe`): 30 s a partir de 90% das seções, 60 s no meio, 2 min com apuração concluída ou arquivo parado há mais de 10 min, 1 h quando ela terminou há mais de um dia (`encerrada`; vale também para as 28 consultas da visão nacional e para o monitor do servidor).
 
 Aba **Apuração**: o navegador lê direto os arquivos de resultados do TSE (`web/apuracao-tse.ts`,
 `apuracao-feed.ts`, `apuracao.ts`), sem passar pelo servidor do Radar, e consulta de novo a cada 60 s

@@ -18,7 +18,7 @@ export class HttpError extends Error {
 const TIMEOUT_MS = 20_000;
 // A TSE that fails for hours is not asked every few seconds: from the second failure in a row the wait doubles, up to this cap.
 export const BACKOFF_MAX_MS = POLL_LENTO_MS;
-export const esperaComRecuo = (base: number, falhas: number): number => (falhas <= 1 ? base : Math.min(base * 2 ** (falhas - 1), BACKOFF_MAX_MS));
+export const esperaComRecuo = (base: number, falhas: number): number => (falhas <= 1 ? base : Math.max(base, Math.min(base * 2 ** (falhas - 1), BACKOFF_MAX_MS))); // never sooner than the base
 
 // Date and time of a file as one sortable number; NaN when the file does not say.
 export type Versionado = { versao?: { data?: string; hora?: string } | null } | null | undefined;

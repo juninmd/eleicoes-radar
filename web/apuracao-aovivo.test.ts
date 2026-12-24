@@ -23,6 +23,17 @@ const heroDe = (uf = BRASIL, cands = dois) => {
 const props = (over = {}) => ({ hero: heroDe(), linhas: [linhaDe("Governador", "SP"), sem("Senador", "SP")], escopo: BRASIL, ufCartoes: "SP", nac: null, cargoTodos: "Presidente" as const, agora: new Date("2026-10-04T22:46:00Z"), avatar, cor, ...over });
 
 describe("Ao vivo", () => {
+  test("weeks later the screen says the count is over and how old the file is, instead of promising an update every 30 seconds", () => {
+    const fim = (cargo: Linha["cargo"], uf: string): Linha => { const d = parseApuracao(file({ s: { ts: "1000", st: "1000" }, cands: dois })); return { cargo, uf, snap: snap(d), eleitos: vazio() }; };
+    const p = (agora: string) => renderAoVivo(props({ hero: { ...heroDe(), snap: fim("Presidente", "BR").snap }, linhas: [fim("Governador", "SP")], agora: new Date(agora) }));
+    const depois = p("2026-12-24T12:00:00Z");
+    expect(depois).toContain("Contagem encerrada · arquivo do TSE publicado há 80 dias");
+    expect(depois).toContain("uma vez por hora");
+    expect(depois).not.toContain("a cada 30 s");
+    const naNoite = p("2026-10-04T23:30:00Z");
+    expect(naNoite).not.toContain("Contagem encerrada");
+    expect(naNoite).toContain("a cada 30 s");
+  });
   test("as quatro disputas da UF (a do Presidente é o destaque); no DF, deputado distrital", () => {
     expect(corridasDe("SP").map((c) => c.cargo)).toEqual(["Governador", "Senador", "Deputado Federal", "Deputado Estadual"]);
     expect(corridasDe("DF")[3].cargo).toBe("Deputado Distrital");
