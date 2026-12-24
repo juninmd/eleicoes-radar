@@ -6,7 +6,7 @@ import { dirname, relative, resolve } from "node:path";
 // dev and crashes the pod at boot, so this follows every runtime import from the entry point and checks it lands inside what ships.
 const NA_IMAGEM = (f: string) => {
   const r = relative(process.cwd(), f).replaceAll("\\", "/");
-  return !/\.test\.ts$/.test(r) && (r === "src/radar/serve.ts" || r === "src/radar/previa.ts" || /^src\/radar\/aovivo\/[^/]+\.ts$/.test(r) && !r.endsWith("keygen.ts") || /^web\/[^/]+\.(ts|js|json)$/.test(r));
+  return !/\.test\.ts$/.test(r) && (r === "src/radar/serve.ts" || r === "src/radar/previa.ts" || r === "src/radar/site.ts" || /^src\/radar\/aovivo\/[^/]+\.ts$/.test(r) && !r.endsWith("keygen.ts") || /^web\/[^/]+\.(ts|js|json)$/.test(r));
 };
 const comoArquivo = (de: string, spec: string): string | null => {
   const base = resolve(dirname(de), spec);
@@ -51,7 +51,9 @@ describe("imagem Docker", () => {
     expect(d).toContain('CMD ["bun", "src/radar/serve.ts"]');
     const ig = readFileSync(".dockerignore", "utf8");
     expect(d).toContain("COPY src/radar/previa.ts ./src/radar/previa.ts");
+    expect(d).toContain("COPY src/radar/site.ts ./src/radar/site.ts");
     expect(ig).toContain("!src/radar/previa.ts");
+    expect(ig).toContain("!src/radar/site.ts");
     expect(ig).toContain("!src/radar/aovivo/");
     expect(ig).toContain("src/radar/aovivo/*.test.ts");
     expect(readdirSync("src/radar/aovivo").filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts")).length).toBeGreaterThan(5);

@@ -4,14 +4,16 @@
 // bound a flood) and the real per-visitor limits are keyed by the visitor's own code.
 import { ID_VALIDO, type Presenca } from "./presenca.js";
 import { criarCartoes, PASSOS_DUELO, PASSOS_SECOES } from "./cartao.js";
+import { feedAtom } from "./feed.js";
 import { criarLimite } from "./limite.js";
 import type { Monitor } from "./monitor.js";
 import type { Push } from "./push.js";
 import type { Pauta } from "./pauta.js";
+import { FEED_PATH } from "../site.js";
 
 export interface ApiDeps { presenca: Presenca; push: Push; monitor: Monitor; persistente?: boolean; pauta?: Pauta }
 const MAX_CORPO = 1024;
-const GET = new Set(["/api/aovivo/estado", "/api/aovivo/ultimo", "/api/aovivo/cartao.png", "/api/push/chave"]);
+const GET = new Set(["/api/aovivo/estado", "/api/aovivo/ultimo", "/api/aovivo/cartao.png", FEED_PATH, "/api/push/chave"]);
 const POST = new Set(["/api/aovivo/ping", "/api/aovivo/torcida", "/api/push/inscrever", "/api/push/cancelar", "/api/pauta/seguir", "/api/pauta/deixar", "/api/pauta/meus", "/api/pauta/caixa"]);
 
 const json = (dados: unknown, status = 200) => new Response(JSON.stringify(dados), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
@@ -50,8 +52,11 @@ export function criarApi({ presenca, push, monitor, persistente = false, pauta }
     if (!(post ? POST : GET).has(pathname)) return erro(404, "não encontrado");
 
     if (!post) {
-      // Everyone gets the same answer: no limit on what a woken service worker asks for after a fan-out.
+      // Everyone gets the same answer: no limit on what a woken service worker or a feed reader asks for.
       if (pathname === "/api/aovivo/ultimo") return monitor.ultimo() ? json(monitor.ultimo()) : erro(404, "sem eventos");
+      if (pathname === FEED_PATH) {
+        return new Response(feedAtom(monitor.eventos(), agora()), { headers: { "Content-Type": "application/atom+xml; charset=utf-8", "Cache-Control": "no-store" } });
+      }
       if (!ipLer(ip)) return MUITAS();
       if (pathname === "/api/aovivo/cartao.png") {
         // The picture of a notification: a pure function of two small integers, so it can be cached for good.

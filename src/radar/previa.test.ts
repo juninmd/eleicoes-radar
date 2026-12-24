@@ -29,7 +29,17 @@ describe("links com prévia", () => {
   test("o servidor responde com og:title e sem cache", async () => {
     const r = await handleAt("web")(new Request("http://x/c/camara"));
     expect(r.status).toBe(200);
-    expect(await r.text()).toContain('property="og:title" content="Câmara: votações, pauta e tramitação"');
+    const camara = await r.text();
+    expect(camara).toContain('property="og:title" content="Câmara: votações, pauta e tramitação"');
+    expect(camara).not.toContain("application/atom+xml");
     expect((await handleAt("web")(new Request("http://x/c/nada"))).status).toBe(404);
+  });
+  test("a prévia do Ao vivo aponta para o feed Atom da apuração", async () => {
+    const r = await handleAt("web")(new Request("http://x/c/aovivo"));
+    expect(r.status).toBe(200);
+    const html = await r.text();
+    expect(html).toContain('rel="alternate" type="application/atom+xml"');
+    expect(html).toContain("/api/aovivo/feed.xml");
+    expect(html).toContain("Assinar o feed Atom da apuração");
   });
 });

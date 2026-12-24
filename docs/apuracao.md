@@ -25,6 +25,11 @@ do 1º turno de 2026 e do comportamento dos segundos turnos de 2002 a 2022 (`web
 cenário próprio); o erro medido no passado aparece na própria página. Método, números e o que foi testado e descartado:
 AGENTS.md, seção "Estimativa do 2º turno por município".
 
+O servidor publica os mesmos eventos que disparam push num **feed Atom 1.0** em `/api/aovivo/feed.xml`
+(`src/radar/aovivo/feed.ts`, sem limite por visitante e sem dado de usuário; a prévia `/c/aovivo` aponta para ele). Ele
+traz início, marcos de seções, viradas, provas do Radar e marcações do TSE, do mais novo para o mais velho, com todo
+texto escapado; é a forma de acompanhar a apuração num leitor de feeds ou bot sem abrir a aba.
+
 Abaixo desses controles ficam três botões (`web/apuracao-aviso.ts`, `apuracao-link.ts`, `apuracao-giro.ts`):
 
 - **Avisos**: notificação do navegador (opt-in; pede permissão no clique) quando o TSE marca alguém "Eleito" ou o Radar prova um eleito ou o 2º turno. Só com a aba em segundo plano, nunca na simulação, e nunca por marco de seções. Ligados, a disputa aberta continua sendo consultada com a aba escondida.
