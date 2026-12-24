@@ -40,15 +40,18 @@ export function lerDespesas(text: string, ano: number, deputadoIds: Set<number>)
   return { rows, linhas };
 }
 
-/** Troca a tabela inteira numa transação: se algo falhar, as despesas anteriores continuam. */
-export function gravarDespesas(db: Database, rows: Despesa[]): void {
+/**
+ * Troca as despesas numa transação: se algo falhar, as anteriores continuam. Um ano que não pôde ser lido nesta coleta
+ * (`anosComFalha`) mantém as linhas da coleta passada: sem isso, a nota sairia de um ano a menos, sem ninguém perceber.
+ */
+export function gravarDespesas(db: Database, rows: Despesa[], anosComFalha: number[] = []): void {
   if (rows.length === 0) throw new Error("nenhuma despesa lida; mantendo as despesas anteriores");
   const insert = db.prepare(
     `INSERT INTO despesas (deputadoId, ano, mes, fornecedor, cnpjCpf, subCota, dataEmissao, valorLiquido, numDocumento, urlDocumento)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   db.transaction(() => {
-    db.exec("DELETE FROM despesas");
+    db.prepare(`DELETE FROM despesas WHERE ano IS NULL OR ano NOT IN (${anosComFalha.map(() => "?").join(", ")})`).run(...anosComFalha);
     for (const r of rows) insert.run(...r);
   })();
 }
