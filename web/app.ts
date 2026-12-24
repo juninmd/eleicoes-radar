@@ -14,6 +14,7 @@ import { createFornecedores, ufsPendentes } from "./fornecedores-carga.js";
 import { matches, SORTS, semEvidencia } from "./lista.js";
 import { CMP_MAX, cmpHash, compararHtml, isCmpHash, isCompared, normalizeCmp, parseCmpLink, toggleCmp } from "./comparar.js";
 import { achados } from "./achados.js";
+import { csvLista, csvNomeArquivo } from "./csv-lista.js";
 import { LEVELS, presetsHtml, weightsHtml } from "./pesos.js";
 import { mountTabs, syncTabs, tituloDaAba } from "./tabs.js";
 import { keepFocus, visibleOpener } from "./focus.js";
@@ -217,6 +218,8 @@ function renderList() {
       ? (list.length === 0 ? "Nenhuma candidatura encontrada." : `${int(list.length)} candidatura${list.length > 1 ? "s" : ""} encontrada${list.length > 1 ? "s" : ""}.`)
       : "";
   }
+  const btnCsv = document.getElementById("baixar-csv") as HTMLButtonElement | null;
+  if (btnCsv) btnCsv.disabled = list.length === 0;
   const shown = list.slice(0, state.limit);
   // Two registrations with one number usually means a substitution the registry
   // does not resolve (its status field is empty); flag it instead of guessing.
@@ -347,6 +350,30 @@ function setOpen(id: string | null) {
 // Closing the dossier by any path must also drop the #cand= hash, or a reload reopens it.
 function limparHashCand() {
   if (isCandHash(location.hash)) history.replaceState(null, "", `${location.pathname}${location.search}`);
+}
+
+// Downloads the filtered list as it is on screen (search, situation and order), with the current weights applied.
+function baixarCsv() {
+  const linhas = visible();
+  const status = document.getElementById("csv-status");
+  if (!linhas.length) {
+    if (status) status.textContent = "Nenhuma candidatura para exportar.";
+    return;
+  }
+  const b = BALLOTS[state.ballot];
+  const cargo = state.uf === "DF" && b.alt ? b.alt : b.cargo;
+  const nome = csvNomeArquivo(state.uf, cargo);
+  const url = URL.createObjectURL(new Blob([csvLista(linhas)], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nome;
+  a.rel = "noopener";
+  a.style.display = "none";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if (status) status.textContent = `${int(linhas.length)} candidatura${linhas.length === 1 ? "" : "s"} exportada${linhas.length === 1 ? "" : "s"} em ${nome}.`;
 }
 
 const renderCola = () => { $("#cola-lista").innerHTML = colaHtml(state.cola, BALLOTS, avatar); };
@@ -568,6 +595,7 @@ function bind() {
     renderList();
   };
   $("#limpar-filtros")?.addEventListener("click", resetFiltros);
+  $("#baixar-csv")?.addEventListener("click", baixarCsv);
   const cmpStatus = (msg: string) => { const st = document.getElementById("cmp-status"); if (st) st.textContent = msg; };
   document.getElementById("cmp-abrir")?.addEventListener("click", () => abrirComparar());
   document.getElementById("cmp-fechar")?.addEventListener("click", () => fecharComparar());

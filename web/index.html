@@ -121,9 +121,11 @@
         <option value="dinheiro">Arrecadação</option>
         <option value="numero">Número</option>
       </select></label>
+      <button type="button" id="baixar-csv" class="ghost" disabled>Baixar CSV</button>
       <button type="button" id="limpar-filtros" class="btn-limpar-filtros" hidden>Limpar filtros</button>
     </div>
     <div id="busca-status" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="csv-status" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
     <div id="copia-status" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
     <p class="legend">Nota 0–100 pelos seus pesos · ●●● = dado completo · <a class="to-weights" href="#pesos-box">Ajustar pesos ↓</a></p>
     <div id="sem-evidencia" class="hint" role="status" hidden>
@@ -181,6 +183,7 @@
     <p>Cada indicador vira uma posição relativa de 0 a 100. Dinheiro de campanha é comparado dentro da mesma disputa (cargo e estado). O trabalho na Câmara é comparado entre deputados que concorrem, e a cota só entre colegas do mesmo estado.</p>
     <p>Os indicadores de agenda (impostos, liberdade econômica, liberdade de expressão) são a parcela de votos alinhados em votações nominais escolhidas e listadas no dossiê, com o motivo de cada sentido. A lista fica em <code>src/radar/agenda.json</code> e pode ser editada.</p>
     <p>A nota é a média ponderada dos indicadores. Quando falta um dado, ele conta como mediano (50): falta de evidência não premia nem pune. Por isso quem só tem dados de campanha fica perto do meio da escala. Se nenhum dos indicadores que você escolheu tem dado para a candidatura, a nota não é calculada e aparece como “–” (um 50 inventado pareceria avaliação).</p>
+    <p>O botão <b>Baixar CSV</b> exporta a lista filtrada na ordem escolhida, com a nota, os 11 indicadores, o dinheiro de campanha, o patrimônio e o registro, em separador ponto e vírgula.</p>
   </div>
   <div>
     <h3>Limites</h3>
