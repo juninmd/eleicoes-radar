@@ -2,6 +2,7 @@
 *
 !src/radar/serve.ts
 !src/radar/previa.ts
+!src/radar/site.ts
 !src/radar/aovivo/
 !web/
 web/*.test.ts

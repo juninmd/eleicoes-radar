@@ -3,8 +3,8 @@
 // No photo, no score and no recommendation in the text (README invariants); everything shown comes from a validated, escaped value.
 import { join } from "node:path";
 import { codificar, decodificar } from "../../web/apuracao-link.js";
+import { FEED_PATH, SITE } from "./site.js";
 
-const SITE = process.env.RADAR_PUBLIC_URL ?? "https://eleicoes-radar.antonio-code.duckdns.org";
 const NOME = "Radar do Voto 2026";
 const AVISO = "Dados oficiais, sem recomendação de voto.";
 const ABAS: Record<string, [string, string]> = {
@@ -63,6 +63,10 @@ export async function resolver(path: string, search: string, achar: Achar): Prom
 
 export function paginaPrevia(p: Previa, caminho: string): string {
   const alvo = `/${p.hash}`;
+  const feed = p.hash === "#aovivo"
+    ? `<link rel="alternate" type="application/atom+xml" title="Radar do Voto 2026 · Apuração ao vivo" href="${SITE}${FEED_PATH}">`
+    : "";
+  const assinar = p.hash === "#aovivo" ? `<p><a href="${FEED_PATH}">Assinar o feed Atom da apuração</a></p>` : "";
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(p.titulo)} · ${NOME}</title>
 <meta name="description" content="${esc(p.descricao)}">
@@ -70,6 +74,6 @@ export function paginaPrevia(p: Previa, caminho: string): string {
 <meta property="og:type" content="website"><meta property="og:site_name" content="${NOME}"><meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="${esc(p.titulo)}"><meta property="og:description" content="${esc(p.descricao)}">
 <meta property="og:url" content="${esc(SITE + caminho)}"><meta property="og:image" content="${SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="refresh" content="0;url=${esc(alvo)}"></head><body><p><a href="${esc(alvo)}">Abrir: ${esc(p.titulo)}</a></p></body></html>`;
+<meta name="twitter:card" content="summary_large_image">${feed}
+<meta http-equiv="refresh" content="0;url=${esc(alvo)}"></head><body><p><a href="${esc(alvo)}">Abrir: ${esc(p.titulo)}</a></p>${assinar}</body></html>`;
 }

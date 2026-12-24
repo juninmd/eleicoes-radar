@@ -121,6 +121,25 @@ describe("api", () => {
     const j = await (await api(get("/api/aovivo/ultimo"), "1.1.1.1"))!.json();
     expect(j).toMatchObject({ id: "Presidente-BR:inicio", titulo: "Presidente: a apuração começou" });
   });
+  test("Atom feed serves the live events with no-store, no rate limit and no user data", async () => {
+    const { api, monitor, arquivos } = await montar();
+    const vazio = (await api(get("/api/aovivo/feed.xml"), "1.1.1.1"))!;
+    expect(vazio.status).toBe(200);
+    expect(vazio.headers.get("content-type")).toBe("application/atom+xml; charset=utf-8");
+    expect(vazio.headers.get("cache-control")).toBe("no-store");
+    const textoVazio = await vazio.text();
+    expect(textoVazio).toContain('<feed xmlns="http://www.w3.org/2005/Atom"');
+    expect(textoVazio).not.toContain("<entry>");
+
+    arquivos[0] = file({ s: { ts: "100", st: "3" }, v: { tv: "9", vv: "9", vvc: "9" }, cands: [cand("a1", "13", "ANA SOUZA", "1", "5", "55,55"), cand("b2", "22", "BETO LIMA", "2", "4", "44,44")] });
+    arquivos[0].hg = "19:50:00";
+    await monitor.rodada();
+    for (let i = 0; i < 50; i++) expect((await api(get("/api/aovivo/feed.xml"), "10.42.0.133"))!.status).toBe(200);
+    const xml = await (await api(get("/api/aovivo/feed.xml"), "1.1.1.1"))!.text();
+    expect(xml).toContain("<entry>");
+    expect(xml).toContain("Presidente: a apuração começou");
+    expect(xml).not.toContain("visitante-");
+  });
   test("push: the key is public, the subscription must be a browser's push service, and it can be cancelled", async () => {
     const { api, push } = await montar();
     expect((await (await api(get("/api/push/chave"), "1.1.1.1"))!.json()).chave).toHaveLength(87);
