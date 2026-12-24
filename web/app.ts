@@ -12,6 +12,7 @@ import { abaSobDemanda, quandoPronta } from "./abas-sob-demanda.js";
 import { PAN_MODES } from "./pan-modos.js";
 import { createFornecedores, ufsPendentes } from "./fornecedores-carga.js";
 import { matches, SORTS, semEvidencia } from "./lista.js";
+import { CMP_MAX, cmpHash, compararHtml, isCmpHash, isCompared, normalizeCmp, parseCmpLink, toggleCmp } from "./comparar.js";
 import { achados } from "./achados.js";
 import { LEVELS, presetsHtml, weightsHtml } from "./pesos.js";
 import { mountTabs, syncTabs, tituloDaAba } from "./tabs.js";
@@ -51,6 +52,7 @@ const state: AppState = {
   cands: [],
   open: null,
   cola: normalizeCola(store.get("cola", {})),
+  cmp: normalizeCmp(store.get("cmp", [])),
   modo: "aovivo", // the link always opens on Ao vivo; a #cand= or #apuracao link switches below (and boot.ts mirrors this before first paint)
   exp: null,
   pan: null,
@@ -72,6 +74,7 @@ const camara = abaSobDemanda(() => import("./camara.js"), (m) => m.mountCamara($
 const abaDo = (modo: string) => (modo === "apuracao" ? apuracao : modo === "aovivo" ? aoVivo : modo === "expectativa" ? expectativa : modo === "rede" ? redeAba : modo === "auditoria" ? auditoria : modo === "camara" ? camara : modo === "historico" ? historico : modo in PAN_MODES ? panorama : null);
 // A deep link to the Apuração tab, applied once that tab is ready (see abrirLink).
 let linkPendente: Visao | null = null;
+let cmpAberto = false;
 
 async function loadJson<T = unknown>(path: string): Promise<T> {
   // Falha não fica no cache: a próxima chamada tenta de novo.
@@ -117,6 +120,9 @@ async function loadUf() {
     const [local, br] = await Promise.all([loadJson<Candidatura[]>(`data/uf/${reqUf}.json`), loadJson<Candidatura[]>("data/uf/BR.json")]);
     if (state.uf !== reqUf) return;
     state.cands = [...local, ...br];
+    const antesCmp = state.cmp.length;
+    state.cmp = state.cmp.filter((id) => state.cands.some((c) => c.id === id));
+    if (state.cmp.length !== antesCmp) store.set("cmp", state.cmp);
   } catch {
     if (state.uf !== reqUf) return;
     // Sem isto a lista ficaria em aria-busy para sempre e sem aviso.
@@ -244,9 +250,60 @@ function renderDossierPanel() {
   panel.hidden = !c;
   document.body.classList.toggle("has-dossie", !!c);
   if (c) {
-    panel.innerHTML = renderDossier(c, score(c.ind, state.weights), isPicked(state.cola, c), state.agenda, avatar(c, "lg"), state.exp, estadoForn(c));
+    panel.innerHTML = renderDossier(c, score(c.ind, state.weights), isPicked(state.cola, c), state.agenda, avatar(c, "lg"), state.exp, estadoForn(c), isCompared(state.cmp, c.id));
     void preencherVotos(panel);
   }
+}
+
+const candsCmp = () => state.cmp.map((id) => state.cands.find((c) => c.id === id)).filter((c): c is Candidatura => !!c);
+
+function renderComparar() {
+  const tray = document.getElementById("comparar-tray");
+  const overlay = document.getElementById("comparar");
+  if (!tray || !overlay) return;
+  const sel = candsCmp();
+  const ativo = state.modo === "radar";
+  tray.hidden = !(ativo && sel.length > 0);
+  document.body.classList.toggle("has-cmp", ativo && sel.length > 0);
+  const chips = document.getElementById("cmp-chips");
+  if (chips) {
+    chips.innerHTML = sel.map((c) => `<span class="cmp-chip">${avatar(c, "xs")}<b>${h(displayName(c))}</b><small>${h(c.num)} · ${h(c.partido)}</small><button type="button" data-cmp-remove="${h(c.id)}" aria-label="Remover ${h(displayName(c))} da comparação">×</button></span>`).join("");
+  }
+  const abrir = document.getElementById("cmp-abrir") as HTMLButtonElement | null;
+  if (abrir) {
+    abrir.disabled = sel.length < 2;
+    abrir.textContent = sel.length >= 2 ? `Comparar (${sel.length})` : "Comparar";
+  }
+  const hint = document.getElementById("cmp-hint");
+  if (hint) hint.textContent = sel.length === 1 ? `Escolha mais uma candidatura para comparar · até ${CMP_MAX} por vez.` : `${sel.length} de ${CMP_MAX} candidaturas selecionadas.`;
+  if (cmpAberto && sel.length < 2) {
+    cmpAberto = false;
+    if (isCmpHash(location.hash)) history.replaceState(null, "", `${location.pathname}${location.search}`);
+  }
+  overlay.hidden = !cmpAberto;
+  if (!cmpAberto) return;
+  history.replaceState(null, "", `${location.pathname}${location.search}${cmpHash(sel.map((c) => c.id), state.uf)}`);
+  const corpo = document.getElementById("cmp-corpo");
+  if (corpo) keepFocus(corpo, () => { corpo.innerHTML = compararHtml(sel, state.weights, avatar); });
+}
+
+function abrirComparar() {
+  const sel = candsCmp();
+  if (sel.length < 2) return;
+  cmpAberto = true;
+  history.replaceState(null, "", `${location.pathname}${location.search}${cmpHash(sel.map((c) => c.id), state.uf)}`);
+  renderComparar();
+  document.getElementById("cmp-titulo")?.focus({ preventScroll: true });
+}
+
+function fecharComparar(limparHash = true) {
+  if (!cmpAberto) return;
+  cmpAberto = false;
+  const overlay = document.getElementById("comparar");
+  if (overlay) overlay.hidden = true;
+  if (limparHash && isCmpHash(location.hash)) history.replaceState(null, "", `${location.pathname}${location.search}`);
+  const tray = document.getElementById("comparar-tray");
+  if (tray && !tray.hidden) document.getElementById("cmp-abrir")?.focus({ preventScroll: true });
 }
 
 // The supplier sidecar is read only by the dossier and the network: it loads after the list, or at once when one of them asks first.
@@ -374,6 +431,8 @@ function renderModo() {
   for (const b of document.querySelectorAll<HTMLElement>("#modos [data-modo]")) b.setAttribute("aria-selected", String(b.dataset.modo === state.modo));
   syncTabs($("#modos"));
   document.body.dataset.visao = state.modo; // CSS hides the controls that only the radar list uses; not data-modo, which selects the tabs
+  if (state.modo !== "radar" && cmpAberto) fecharComparar();
+  renderComparar();
   $("#painel").setAttribute("aria-labelledby", `tab-${state.modo}`);
   document.title = tituloDaAba($(`#tab-${state.modo}`).textContent!.trim());
   $("#radar-view").hidden = state.modo !== "radar";
@@ -444,6 +503,7 @@ function render() {
   renderList();
   renderDossierPanel();
   renderCola();
+  renderComparar();
 }
 
 let bound = false;
@@ -461,7 +521,7 @@ function bind() {
   });
   $("#ordem").addEventListener("change", (e) => { state.ordem = (e.target as HTMLSelectElement).value; renderList(); });
   $<HTMLInputElement>("#mostrarFotos").checked = state.mostrarFotos;
-  $("#mostrarFotos").addEventListener("change", (e) => { state.mostrarFotos = (e.target as HTMLInputElement).checked; store.set("fotos", state.mostrarFotos); renderList(); renderDossierPanel(); if (state.mostrarFotos) loadFotos(); mostrarAoVivo(); if (state.modo === "camara") renderModo(); });
+  $("#mostrarFotos").addEventListener("change", (e) => { state.mostrarFotos = (e.target as HTMLInputElement).checked; store.set("fotos", state.mostrarFotos); renderList(); renderDossierPanel(); renderComparar(); if (state.mostrarFotos) loadFotos(); mostrarAoVivo(); if (state.modo === "camara") renderModo(); });
   $("#situacao").addEventListener("change", (e) => { state.situacao = (e.target as HTMLSelectElement).value; state.limit = PAGE; render(); });
   $("#mais").addEventListener("click", () => {
     const primeiroNovo = state.limit;
@@ -486,6 +546,7 @@ function bind() {
         $("#presets").innerHTML = presetsHtml(state.weights);
         renderList();
         renderDossierPanel();
+        renderComparar();
       });
     }
   });
@@ -507,6 +568,19 @@ function bind() {
     renderList();
   };
   $("#limpar-filtros")?.addEventListener("click", resetFiltros);
+  const cmpStatus = (msg: string) => { const st = document.getElementById("cmp-status"); if (st) st.textContent = msg; };
+  document.getElementById("cmp-abrir")?.addEventListener("click", () => abrirComparar());
+  document.getElementById("cmp-fechar")?.addEventListener("click", () => fecharComparar());
+  document.getElementById("cmp-limpar")?.addEventListener("click", () => {
+    state.cmp = [];
+    store.set("cmp", state.cmp);
+    fecharComparar();
+    renderDossierPanel();
+    renderComparar();
+    cmpStatus("Comparação limpa.");
+    $("#principal").focus({ preventScroll: true });
+  });
+  document.getElementById("comparar")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) fecharComparar(); });
 
   // Left menu: hidden by default, opens on the edge handle or on hover, stays only when pinned.
   const menu = $<HTMLElement>("#menu");
@@ -569,9 +643,36 @@ function bind() {
       }
       return;
     }
-    const t = (e.target as Element).closest<HTMLElement>("[data-ballot],[data-open],[data-close],[data-cola],[data-modo],#exp-mais,[data-rede],[data-rede-geral],[data-rede-foco],[data-copy-cand],[data-forn-retry],[data-limpar-filtros]");
+    const t = (e.target as Element).closest<HTMLElement>("[data-ballot],[data-open],[data-close],[data-cola],[data-cmp],[data-cmp-remove],[data-cmp-open],[data-modo],#exp-mais,[data-rede],[data-rede-geral],[data-rede-foco],[data-copy-cand],[data-forn-retry],[data-limpar-filtros]");
     if (!t) return;
     if (t.dataset.limparFiltros !== undefined) { resetFiltros(); return; }
+    if (t.dataset.cmp) {
+      const id = t.dataset.cmp;
+      const r = toggleCmp(state.cmp, id);
+      if (r.cheio) {
+        cmpStatus(`Máximo de ${CMP_MAX} candidaturas na comparação. Remova uma para acrescentar outra.`);
+        return;
+      }
+      state.cmp = r.ids;
+      store.set("cmp", state.cmp);
+      cmpStatus(isCompared(state.cmp, id) ? "Candidatura acrescentada à comparação." : "Candidatura removida da comparação.");
+      keepFocus($("#dossie"), renderDossierPanel);
+      renderComparar();
+      return;
+    }
+    if (t.dataset.cmpRemove !== undefined) {
+      state.cmp = state.cmp.filter((id) => id !== t.dataset.cmpRemove);
+      store.set("cmp", state.cmp);
+      cmpStatus("Candidatura removida da comparação.");
+      renderDossierPanel();
+      renderComparar();
+      return;
+    }
+    if (t.dataset.cmpOpen !== undefined) {
+      fecharComparar();
+      setOpen(t.dataset.cmpOpen);
+      return;
+    }
     if (t.dataset.copyCand) {
       const u = new URL(candCaminho(t.dataset.copyCand, state.uf), location.origin);
       const copiado = () => avisoCopia(t, "Copiado!", "Link copiado.");
@@ -619,6 +720,7 @@ function bind() {
     const active = document.activeElement as HTMLElement | null;
     const typing = active && (["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName) || active.isContentEditable);
     if (e.key === "Escape") {
+      if (cmpAberto) { e.preventDefault(); fecharComparar(); return; }
       if (state.open) { setOpen(null); return; }
       if (active?.id === "busca") {
         clearTimeout(buscaT);
@@ -713,6 +815,7 @@ async function abrirLink() {
   if (location.hash === "#auditoria") { state.modo = "auditoria"; return; } // the link to the statistical audit tab
   if (location.hash === "#historico") { state.modo = "historico"; return; } // the link to the presidential history tab
   if (location.hash === "#camara") { state.modo = "camara"; return; } // the link to the Câmara tab (votes, agenda, bills)
+  if (location.hash.startsWith("#comparar=")) { state.modo = "radar"; return; } // shared side-by-side comparison
   if (!location.hash.startsWith("#apuracao")) return;
   const [{ decodificar }, { PASSOS }] = await Promise.all([import("./apuracao-link.js"), import("./apuracao-sim.js")]);
   const v = decodificar(location.hash, PASSOS);
@@ -740,9 +843,20 @@ addEventListener("hashchange", async () => {
   if (!document.body.classList.contains("ready")) return;
   const ufAntes = state.uf;
   await abrirLink();
+  const cmpLink = parseCmpLink(location.hash);
   const cl = parseCandLink(location.hash); // read before abrirUf, which drops the #cand= hash
-  const uf = cl?.uf ?? state.uf;
+  const uf = cmpLink?.uf ?? cl?.uf ?? state.uf;
   if (uf !== ufAntes && [...$<HTMLSelectElement>("#uf").options].some((o) => o.value === uf)) await abrirUf(uf);
+  if (cmpLink) {
+    state.cmp = normalizeCmp(cmpLink.ids.filter((id) => state.cands.some((c) => c.id === id)));
+    store.set("cmp", state.cmp);
+    state.modo = "radar";
+    store.set("modo", state.modo);
+    renderTabs();
+    renderModo();
+    if (state.cmp.length >= 2) abrirComparar();
+    return;
+  }
   renderTabs();
   renderModo();
   if (cl) abrirCandidato(cl.id);
@@ -764,11 +878,19 @@ async function main() {
   countUp($("#st-mand"), meta.comMandato, int);
   countUp($("#st-uf"), meta.ufs.filter((u) => u.uf !== "BR").length, int);
   const candLink = parseCandLink(location.hash);
+  const cmpLink = parseCmpLink(location.hash);
   if (candLink?.uf && meta.ufs.some((u) => u.uf === candLink.uf)) state.uf = candLink.uf;
+  if (cmpLink?.uf && meta.ufs.some((u) => u.uf === cmpLink.uf)) state.uf = cmpLink.uf;
   bind();
   await loadUf();
   if (candLink) abrirCandidato(candLink.id);
   document.body.classList.add("ready"); // the method text below stays hidden until the list has its final height
+  if (cmpLink) {
+    state.cmp = normalizeCmp(cmpLink.ids.filter((id) => state.cands.some((c) => c.id === id)));
+    store.set("cmp", state.cmp);
+    renderComparar();
+    if (state.cmp.length >= 2) abrirComparar();
+  }
   if (location.hash === "#sobre") $("#metodo-t").focus({ preventScroll: true }); // sobre() ran before the method text was shown
 }
 
