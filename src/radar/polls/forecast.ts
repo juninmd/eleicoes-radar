@@ -137,7 +137,7 @@ export const REGIONAL_DELTA: Record<string, number> = {
 
 export const RIGHT_PARTIES = new Set(["PL", "NOVO", "PP", "REPUBLICANOS"]);
 
-// `systematic` is a parameter so a recalibration can compare values (AGENTS.md); the build always uses SYSTEMATIC.
+// `systematic` is a parameter so a recalibration can compare values (docs/runbook/modelos.md); the build always uses SYSTEMATIC.
 // `blocos` maps candidate SQ to their party or coalition slate for multi-seat correlation modeling.
 // `partidos` maps candidate SQ to their party for regional non-response differential calibration.
 export function forecast(cargo: Race, uf: string, polls: Poll[], vagas: number, systematic = SYSTEMATIC, blocos?: Map<string, string>, partidos?: Map<string, string>): Forecast | null {

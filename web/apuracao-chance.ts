@@ -52,7 +52,7 @@ export function priores(arq: MunArquivo, p: Params, alpha: number, porUf: boolea
 export const alphaDe = (arq: MunArquivo, p: Params, pesquisa: number | null) => (pesquisa === null ? 0 : solveAlpha(arq.cidades.map(toCity), alvoValido(pesquisa), p).alpha);
 
 // Noise of the draws, in logit, from what the backtest measured. With a poll anchor the race error is the poll's (3 p.p. in the
-// calibration of the 2nd-round polls, AGENTS.md); without it, the model's own error with alpha = 0.
+// calibration of the 2nd-round polls, docs/runbook/modelos.md); without it, the model's own error with alpha = 0.
 export function sigmas(e: Erros | null | undefined, ancorado: boolean, partes: number): Pick<OpcoesChance, "sigmaComum" | "sigmaParte"> {
   const comum = ancorado ? 3 : e?.nacionalSemAncoraRmse ?? 5;
   const parte = partes > 1 ? e?.porTamanho.at(-1)?.rmse ?? 3 : 0;

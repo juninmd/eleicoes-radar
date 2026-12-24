@@ -22,6 +22,10 @@
 > **Você escolhe o que pesa; o Radar mostra como cada candidatura se sai nesses critérios.** Abra o site, escolha o
 > estado do seu título e mexa nos pesos. Sem cadastro, e o Radar não indica voto: a ordem da lista é a dos pesos escolhidos.
 
+> [!NOTE]
+> **A eleição de 2026 terminou** (2º turno em 25/10). O Radar fica como arquivo para consulta: candidaturas, contas,
+> modelos e a apuração publicada pelo TSE. Para refazer em 2028 ou 2030, siga o [checklist de nova eleição](docs/runbook/dados.md#checklist-de-nova-eleição).
+
 ## Por que o Radar
 
 Escopo de propósito estreito: **mostrar o que cada candidatura fez e declarou**. Sem recomendação de voto, sem rótulo de
@@ -213,7 +217,7 @@ bun run screenshots            # refaz .github/assets/screenshots a partir do ap
 ## Contribuir
 
 Commits seguem Conventional Commits (`feat(apuracao): …`, `fix(serve): …`). As regras do projeto (invariantes de
-neutralidade e privacidade, armadilhas de cada fonte, checklist de nova eleição) ficam no [AGENTS.md](AGENTS.md).
+neutralidade e privacidade) ficam no [AGENTS.md](AGENTS.md); as armadilhas de cada fonte e o checklist de nova eleição, no [runbook](docs/runbook/dados.md).
 Antes de abrir um PR: `bun test src/radar web`, `bun run typecheck` e, se mexeu em CSS, `bun run css`.
 
 ## Documentação
@@ -224,7 +228,8 @@ Antes de abrir um PR: `bun test src/radar web`, `bun run typecheck` e, se mexeu 
 | 📡 [Apuração](docs/apuracao.md) | arquivos do TSE, visões, provas "matematicamente eleito" e "segundo turno garantido", projeção |
 | 🗂️ [Dados](docs/dados.md) | download manual do TSE e fontes de enriquecimento do dossiê |
 | 🚀 [Deploy](docs/deploy.md) | imagem, publicação, rollback e cabeçalhos de segurança |
-| 🧭 [AGENTS.md](AGENTS.md) | runbook para refazer em 2028/2030: chaves de cruzamento, armadilhas, backtests e calibração |
+| 🧭 [Runbook](docs/runbook) | para refazer em 2028/2030: [dados](docs/runbook/dados.md), [apuração](docs/runbook/apuracao.md), [ao vivo](docs/runbook/ao-vivo.md), [modelos](docs/runbook/modelos.md), [telas](docs/runbook/telas.md) e [ambiente](docs/runbook/ambiente.md) |
+| 🤖 [AGENTS.md](AGENTS.md) | regras curtas para quem edita o código, pessoa ou agente |
 
 ## Segurança
 
