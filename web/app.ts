@@ -15,6 +15,7 @@ import { matches, SORTS, semEvidencia } from "./lista.js";
 import { CMP_MAX, cmpHash, compararHtml, isCmpHash, isCompared, normalizeCmp, parseCmpLink, toggleCmp } from "./comparar.js";
 import { achados } from "./achados.js";
 import { csvLista, csvNomeArquivo } from "./csv-lista.js";
+import { linkPesos, PARAM_PESOS, pesosDaUrl, semPesosNaUrl } from "./pesos-link.js";
 import { LEVELS, presetsHtml, weightsHtml } from "./pesos.js";
 import { mountTabs, syncTabs, tituloDaAba } from "./tabs.js";
 import { keepFocus, visibleOpener } from "./focus.js";
@@ -378,6 +379,53 @@ function baixarCsv() {
 
 const renderCola = () => { $("#cola-lista").innerHTML = colaHtml(state.cola, BALLOTS, avatar); };
 
+const PESOS_LINK = "Copiar link dos pesos";
+let pesosLinkT = 0;
+function limparStatusPesos() {
+  clearTimeout(pesosLinkT);
+  const btn = document.getElementById("copiar-pesos");
+  const st = document.getElementById("pesos-link-status");
+  if (btn) btn.textContent = PESOS_LINK;
+  if (st) st.textContent = "";
+}
+
+function avisoPesosLink(textoBotao: string, aviso: string, tempo = 0) {
+  clearTimeout(pesosLinkT);
+  const btn = document.getElementById("copiar-pesos");
+  const st = document.getElementById("pesos-link-status");
+  if (btn) btn.textContent = textoBotao;
+  if (st) st.textContent = aviso;
+  if (tempo > 0) pesosLinkT = window.setTimeout(limparStatusPesos, tempo);
+}
+
+// ?pesos=... applies the shared weights once, saves them and leaves the address bar clean.
+function aplicarPesosDoLink(): "ok" | "invalido" | null {
+  let atual: URL;
+  try { atual = new URL(location.href); } catch { return null; }
+  if (!atual.searchParams.has(PARAM_PESOS)) return null;
+  const pesos = pesosDaUrl(location.href);
+  history.replaceState(null, "", semPesosNaUrl(location.href));
+  if (!pesos) return "invalido";
+  state.weights = { ...state.weights, ...pesos };
+  store.set("weights-v2", state.weights);
+  return "ok";
+}
+
+function copiarLinkPesos() {
+  const url = linkPesos(location.href, state.weights);
+  const area = document.querySelector<HTMLTextAreaElement>("#pesos-link-texto");
+  if (area) area.hidden = true;
+  const manual = () => {
+    if (area) { area.value = url; area.hidden = false; area.select(); }
+    avisoPesosLink(PESOS_LINK, area ? "Selecione e copie o link." : "Não foi possível copiar o link.");
+  };
+  if (!navigator.clipboard?.writeText) { manual(); return; }
+  navigator.clipboard.writeText(url).then(
+    () => avisoPesosLink("Copiado!", "Link dos pesos copiado.", 2000),
+    manual,
+  );
+}
+
 // The Apuração map opens a state's race: same effect as picking the UF in the sidebar.
 function abrirUf(uf: string) {
   state.uf = uf;
@@ -564,6 +612,7 @@ function bind() {
     if (!k) return;
     const val = Number(input.value);
     state.weights[k] = val;
+    limparStatusPesos();
     input.setAttribute("aria-valuetext", LEVELS[val]);
     input.closest(".peso")!.querySelector("output")!.textContent = LEVELS[val];
     if (!pesosRaf) {
@@ -580,11 +629,13 @@ function bind() {
   const usePreset = (k: string) => {
     state.weights = { ...PRESETS[k].w };
     store.set("weights-v2", state.weights);
+    limparStatusPesos();
     keepFocus($("#presets"), renderWeights);
     render();
   };
   $("#presets").addEventListener("click", (e) => { if (PRESETS[(e.target as HTMLElement).dataset.preset as string]) usePreset((e.target as HTMLElement).dataset.preset as string); });
   $("#usar-campanha").addEventListener("click", () => { usePreset("campanha"); $("#lista").scrollIntoView({ block: "start" }); $("#lista").focus({ preventScroll: true }); });
+  document.getElementById("copiar-pesos")?.addEventListener("click", copiarLinkPesos);
     const resetFiltros = () => {
     clearTimeout(buscaT);
     state.busca = "";
@@ -892,7 +943,9 @@ addEventListener("hashchange", async () => {
 sobre();
 
 async function main() {
+  const pesosLink = aplicarPesosDoLink();
   renderWeights(); // needs no data: render it before the downloads so the rail does not grow under the reader
+  if (pesosLink) avisoPesosLink(PESOS_LINK, pesosLink === "ok" ? "Pesos carregados do link." : "Link de pesos inválido; usando os seus.");
   abaDo(state.modo)?.baixar(); // the saved heavy tab downloads beside the data, not after it
   const link = abrirLink(); // beside the data: it only has to settle the tab before the first render
   const dados = Promise.all([loadJson<Meta>("data/meta.json"), loadJson<AppState["agenda"]>("data/agenda.json"), loadJson<AppState["exp"]>("data/expectativa.json").catch(() => null)]);
