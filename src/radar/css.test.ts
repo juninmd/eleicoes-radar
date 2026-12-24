@@ -28,3 +28,12 @@ test("the page links the bundle, not the sheets it is made of", () => {
   expect(html).toContain('<link rel="stylesheet" href="app.css">');
   for (const sheet of ["styles", "expectativa", "apuracao", "panorama"]) expect(html).not.toContain(`href="${sheet}.css"`);
 });
+
+// A token that nobody defines silently uses its fallback in both themes: the chosen round was black on black in the light one.
+test("every custom property the sheets read is defined by a sheet or set by the page", () => {
+  const sheets = ["tailwind", "web/styles", "web/expectativa", "web/apuracao", "web/aovivo-2t", "web/panorama", "web/social", "web/auditoria", "web/camara"].map((f) => read(`${f}.css`)).join("\n");
+  const page = [...new Bun.Glob("web/*.{ts,html}").scanSync(".")].filter((f) => !f.endsWith(".test.ts")).map(read).join("\n");
+  const defined = new Set([...`${sheets}\n${page}`.matchAll(/(?<!var\()(--[a-z0-9-]+)\s*["'`]?\s*[:,]/g)].map((m) => m[1]));
+  const used = new Set([...sheets.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]!));
+  expect([...used].filter((v) => !defined.has(v))).toEqual([]);
+});
