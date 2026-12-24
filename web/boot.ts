@@ -1,6 +1,6 @@
 // Classic script, runs before first paint: the view decides which controls exist, so the layout does not jump when app.js loads.
 // The link opens on Ao vivo (the saved tab is not restored); deep links keep their own screen. Keep in step with `state.modo` in app.ts.
-document.body.dataset.visao = location.hash.startsWith("#cand=") ? "radar" : location.hash.startsWith("#apuracao") ? "apuracao" : location.hash === "#auditoria" ? "auditoria" : location.hash === "#historico" ? "historico" : location.hash === "#camara" ? "camara" : "aovivo";
+document.body.dataset.visao = location.hash.startsWith("#cand=") || location.hash.startsWith("#comparar=") ? "radar" : location.hash.startsWith("#apuracao") ? "apuracao" : location.hash === "#auditoria" ? "auditoria" : location.hash === "#historico" ? "historico" : location.hash === "#camara" ? "camara" : "aovivo";
 // Ao vivo is the default screen and its module chain is 5 requests deep: ask for all of it (and its map) now, not as each level is parsed.
 // The list is the static import closure of apuracao-aovivo.ts minus what app.js already brings; web/preload.test.ts keeps it exact.
 if (document.body.dataset.visao === "aovivo") {

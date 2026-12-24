@@ -173,7 +173,7 @@ export function dossierNav(c: Candidatura, exp: ExpPrev | null, agenda: AgendaCo
   </nav>`;
 }
 
-export function renderDossier(c: Candidatura, s: ReturnType<typeof score>, inCola: boolean, agenda: AgendaConfig | null, foto: string, exp: ExpPrev | null, forn: FornEstado = "pronto") {
+export function renderDossier(c: Candidatura, s: ReturnType<typeof score>, inCola: boolean, agenda: AgendaConfig | null, foto: string, exp: ExpPrev | null, forn: FornEstado = "pronto", inCmp = false) {
   const f = c.fin;
   return `
     <header class="dhead">
@@ -192,6 +192,7 @@ export function renderDossier(c: Candidatura, s: ReturnType<typeof score>, inCol
       <div><span class="nota small">${pct(s.cobertura)}</span><span class="muted">do peso com evidência</span></div>
       <div class="dossie-actions">
         <button type="button" class="ghost btn-copy-cand" data-copy-cand="${h(c.id)}" aria-label="Copiar link direto para este candidato">Copiar link</button>
+        <button type="button" class="ghost btn-cmp-cand" data-cmp="${h(c.id)}" aria-pressed="${inCmp}">${inCmp ? "Na comparação" : "Comparar"}</button>
         <button type="button" class="btn-confirma" data-cola="${h(c.id)}">${inCola ? "Tirar da cola" : "Pôr na cola"}</button>
       </div>
     </div>

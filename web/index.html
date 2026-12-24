@@ -141,6 +141,25 @@
   <aside id="dossie" hidden tabindex="-1" role="region" aria-label="Dossiê do candidato"></aside>
 </div>
 
+<div id="comparar-tray" class="cmp-tray" role="region" aria-label="Candidaturas selecionadas para comparação" hidden>
+  <div id="cmp-chips" class="cmp-chips"></div>
+  <div class="cmp-tray-actions">
+    <button type="button" id="cmp-abrir" class="btn-confirma" disabled>Comparar</button>
+    <button type="button" id="cmp-limpar" class="ghost">Limpar</button>
+  </div>
+  <p id="cmp-hint" class="cmp-hint"></p>
+  <span id="cmp-status" class="sr" role="status" aria-live="polite" aria-atomic="true"></span>
+</div>
+<div id="comparar" class="cmp-overlay" hidden>
+  <div class="cmp-dialog" role="dialog" aria-modal="true" aria-labelledby="cmp-titulo">
+    <header class="cmp-head">
+      <h2 id="cmp-titulo" tabindex="-1">Comparação lado a lado</h2>
+      <button type="button" class="close" id="cmp-fechar" aria-label="Fechar comparação">×</button>
+    </header>
+    <div id="cmp-corpo" class="cmp-corpo"></div>
+  </div>
+</div>
+
 <section class="wrap metodo" id="sobre" aria-labelledby="metodo-t">
   <a class="voltar" href="#">← Voltar ao radar</a>
   <h2 id="metodo-t" tabindex="-1">Como funciona</h2>

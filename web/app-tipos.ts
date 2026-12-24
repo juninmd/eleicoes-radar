@@ -26,6 +26,7 @@ export interface AppState {
   cands: Candidatura[];
   open: string | null;
   cola: Cola;
+  cmp: string[];
   modo: string;
   exp: Expectativa | null;
   pan: Panorama | null;
