@@ -91,6 +91,18 @@ export const handleAt = (root: string, api: Api | null = null) => async (req: Re
 };
 export const handle = handleAt(ROOT);
 
+const NO_STORE = { headers: { "Cache-Control": "no-store" } };
+// The CI builds an image from git alone, without web/data: it runs, answers /health and opens an empty site. /ready tells the two apart,
+// so a rollout can keep the old pod. /health stays as it was: as a liveness probe, a 503 there would restart the pod for ever.
+async function temDados(root: string): Promise<boolean> {
+  try {
+    const meta = await Bun.file(resolve(root, "data/meta.json")).json();
+    return meta.total > 0 && meta.ufs.length > 0;
+  } catch {
+    return false; // missing, cut short or of another shape
+  }
+}
+
 async function route(req: Request, root: string): Promise<Response> {
   if (req.method !== "GET" && req.method !== "HEAD") return new Response("method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   let path: string;
@@ -101,6 +113,7 @@ async function route(req: Request, root: string): Promise<Response> {
   }
   if (path.includes("\0")) return new Response("bad request", { status: 400 }); // Bun.file throws on it
   if (path === "/health") return new Response("ok");
+  if (path === "/ready") return (await temDados(root)) ? new Response("ok", NO_STORE) : new Response("sem dados", { ...NO_STORE, status: 503 });
   if (path.startsWith("/c/")) {
     const p = await resolver(path, new URL(req.url).search, acharEm(root));
     if (!p) return new Response("not found", { status: 404 });

@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { brotliDecompressSync } from "node:zlib";
 import { handle, handleAt } from "./serve";
 import type { Api } from "./aovivo/api.js";
@@ -8,6 +11,26 @@ const get = (path: string, init: RequestInit = {}) => handle(new Request(`http:/
 describe("static server", () => {
   test("health", async () => {
     expect(await (await get("/health")).text()).toBe("ok");
+  });
+  test("ready only with the data of the pipeline; health does not depend on it", async () => {
+    const root = mkdtempSync(join(tmpdir(), "radar-"));
+    const pedir = (path: string) => handleAt(root)(new Request(`http://x${path}`));
+    const meta = (texto: string) => { mkdirSync(join(root, "data"), { recursive: true }); writeFileSync(join(root, "data/meta.json"), texto); };
+    const pronto = async () => (await pedir("/ready")).status;
+    try {
+      expect(await pronto()).toBe(503); // the image the CI builds, without web/data
+      expect((await pedir("/health")).status).toBe(200);
+      meta('{"total": 10, "ufs": [{"uf"');
+      expect(await pronto()).toBe(503);
+      meta('{"total": 0, "ufs": []}');
+      expect(await pronto()).toBe(503);
+      meta('{"total": 10, "ufs": [{"uf": "AC", "n": 10}]}');
+      const r = await pedir("/ready");
+      expect(r.status).toBe(200);
+      expect(r.headers.get("cache-control")).toBe("no-store");
+    } finally {
+      rmSync(root, { recursive: true });
+    }
   });
   test("index is wrapped in a full document", async () => {
     const r = await get("/");
