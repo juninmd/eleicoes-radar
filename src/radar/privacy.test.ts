@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { maskCpf } from "./privacy";
 
 test("masks a CPF formatted or not, with or without a label, and nothing else", () => {
-  expect(maskCpf("CARLOS MOREIRA 489.909.226-15")).toBe("CARLOS MOREIRA (CPF omitido)");
+  expect(maskCpf("FULANO DE TAL 123.456.789-09")).toBe("FULANO DE TAL (CPF omitido)");
   expect(maskCpf("JOAO DA SILVA 12345678901")).toBe("JOAO DA SILVA (CPF omitido)");
   expect(maskCpf("MARIA SOUZA CPF: 123.456.789-01.")).toBe("MARIA SOUZA (CPF omitido).");
   expect(maskCpf("ANA - 123.456.789-01 ME")).toBe("ANA - (CPF omitido) ME");
