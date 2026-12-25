@@ -81,6 +81,11 @@
     </div>
     <div class="box" id="pesos-box">
       <h2>O que pesa no seu voto</h2>
+      <div class="pesos-link">
+        <button type="button" id="copiar-pesos" class="ghost">Copiar link dos pesos</button>
+        <span id="pesos-link-status" role="status" aria-live="polite"></span>
+        <textarea id="pesos-link-texto" hidden readonly aria-label="Link dos pesos para copiar"></textarea>
+      </div>
       <div id="presets" role="group" aria-label="Combinações prontas"></div>
       <div id="pesos"></div>
     </div>
@@ -184,6 +189,7 @@
     <p>Os indicadores de agenda (impostos, liberdade econômica, liberdade de expressão) são a parcela de votos alinhados em votações nominais escolhidas e listadas no dossiê, com o motivo de cada sentido. A lista fica em <code>src/radar/agenda.json</code> e pode ser editada.</p>
     <p>A nota é a média ponderada dos indicadores. Quando falta um dado, ele conta como mediano (50): falta de evidência não premia nem pune. Por isso quem só tem dados de campanha fica perto do meio da escala. Se nenhum dos indicadores que você escolheu tem dado para a candidatura, a nota não é calculada e aparece como “–” (um 50 inventado pareceria avaliação).</p>
     <p>O botão <b>Baixar CSV</b> exporta a lista filtrada na ordem escolhida, com a nota, os 11 indicadores, o dinheiro de campanha, o patrimônio e o registro, em separador ponto e vírgula.</p>
+    <p>O botão <b>Copiar link dos pesos</b> guarda os níveis dos 11 indicadores no endereço (<code>?pesos=…</code>): quem abre o link recebe os mesmos pesos, que ficam salvos no navegador da pessoa e podem ser ajustados depois. O link não leva o seu estado nem a sua cola.</p>
   </div>
   <div>
     <h3>Limites</h3>
