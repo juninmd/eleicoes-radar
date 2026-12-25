@@ -1,6 +1,7 @@
-// Downloads the Chamber bulk files the radar needs (idempotent: skips files already present).
+// Downloads the Chamber bulk files the radar needs (idempotent: skips files already present, which download.ts guarantees whole).
 // TSE files cannot be fetched from here (WAF 403) — see README for the manual step.
 import { existsSync, mkdirSync, statSync } from "node:fs";
+import { baixar, baixarPorId } from "./download";
 
 const DIR = "data/camara";
 const BASE = "https://dadosabertos.camara.leg.br/arquivos";
@@ -22,37 +23,30 @@ let failed = 0;
 for (const [path, url] of targets) {
   // --force re-downloads: the 2026 files grow daily until the term ends.
   if (!FORCE && existsSync(path) && statSync(path).size > 0) continue;
-  const res = await fetch(url, { headers: { Accept: "application/json, text/csv" }, signal: AbortSignal.timeout(600_000) });
-  if (!res.ok) {
-    console.error(`[fetch] ${res.status} ${url}`);
+  try {
+    await baixar(path, url, { timeoutMs: 600_000 });
+    console.log(`[fetch] ${path}`);
+  } catch (e) {
+    console.error(`[fetch] ${e instanceof Error ? e.message : e}`);
     failed++;
-    continue;
   }
-  await Bun.write(path, res);
-  console.log(`[fetch] ${path}`);
 }
 
 // Exercise history per deputy: the only reliable denominator for attendance,
 // since titulars take leave (e.g. to become state secretaries) mid-term.
 const HIST = `${DIR}/historico-57.json`;
-if (FORCE || !existsSync(HIST)) {
-  const deps: { id: number }[] = JSON.parse(await Bun.file(`${DIR}/deputados-57.json`).text()).dados;
-  const out: Record<number, { dataHora: string; situacao: string | null }[]> = {};
-  const queue = [...deps];
-  const worker = async () => {
-    for (let d = queue.shift(); d; d = queue.shift()) {
-      const res = await fetch(`https://dadosabertos.camara.leg.br/api/v2/deputados/${d.id}/historico`, {
-        headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(60_000),
-      });
-      if (!res.ok) throw new Error(`[fetch] historico ${d.id}: ${res.status}`);
-      const json = (await res.json()) as { dados: { idLegislatura: number; dataHora: string; situacao: string | null }[] };
-      out[d.id] = json.dados.filter((h) => h.idLegislatura === 57).map(({ dataHora, situacao }) => ({ dataHora, situacao }));
-    }
-  };
-  await Promise.all(Array.from({ length: 4 }, worker));
-  await Bun.write(HIST, JSON.stringify(out));
-  console.log(`[fetch] ${HIST} (${deps.length} deputados)`);
+const LISTA = `${DIR}/deputados-57.json`;
+if (!existsSync(LISTA)) {
+  console.error(`[fetch] sem ${LISTA}: histórico de exercício não baixado`);
+} else if (FORCE || !existsSync(HIST)) {
+  const ids = (JSON.parse(await Bun.file(LISTA).text()).dados as { id: number }[]).map((d) => d.id);
+  const falhas = await baixarPorId(HIST, ids, (id) => `https://dadosabertos.camara.leg.br/api/v2/deputados/${id}/historico`, (json) =>
+    (json as { dados: { idLegislatura: number; dataHora: string; situacao: string | null }[] }).dados
+      .filter((h) => h.idLegislatura === 57).map(({ dataHora, situacao }) => ({ dataHora, situacao })), { force: FORCE });
+  failed += falhas.length;
+  console.log(falhas.length
+    ? `[fetch] histórico: ${ids.length - falhas.length} de ${ids.length} deputados; faltam ${falhas.length}, rode de novo para completar`
+    : `[fetch] ${HIST} (${ids.length} deputados)`);
 }
 
 if (failed) process.exit(1);
