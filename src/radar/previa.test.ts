@@ -24,7 +24,7 @@ describe("links com prévia", () => {
     expect(await resolver("/c/apuracao", "?c=<script>&uf=BR", achar)).toBeNull();
   });
   test("entrada estranha vira 404, nunca erro", async () => {
-    for (const p of ["/c/", "/c/cand/abc/SP", "/c/cand/1/SPX", "/c/cand/1", "/c/aovivo/x", "/c/..%2f"]) expect(await resolver(p, "", achar)).toBeNull();
+    for (const p of ["/c/", "/c/cand/abc/SP", "/c/cand/1/SPX", "/c/cand/1", "/c/aovivo/x", "/c/..%2f", "/c/constructor", "/c/toString", "/c/__proto__"]) expect(await resolver(p, "", achar)).toBeNull();
   });
   test("o servidor responde com og:title e sem cache", async () => {
     const r = await handleAt("web")(new Request("http://x/c/camara"));
