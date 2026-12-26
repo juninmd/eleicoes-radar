@@ -15,7 +15,7 @@ describe("csv parser", () => {
 
   test("BOM after empty first chunk", () => {
     const parser = createCsvParser(";");
-    expect(parser.feed("")).toEqual([]);
+    expect([...parser.feed("")]).toEqual([]);
     expect([...parser.feed("\uFEFFa;b\n1;2"), ...parser.end()]).toEqual([{ a: "1", b: "2" }]);
   });
 });
