@@ -16,7 +16,22 @@ docker push ghcr.io/juninmd/eleicoes-radar:latest   # o Deployment usa :latest +
 kubectl -n apps rollout restart deploy/eleicoes-radar
 ```
 
-Rollback: `docker push` da tag anterior como `:latest` e `rollout restart`. Saúde: `GET /health`.
+Rollback: `docker push` da tag anterior como `:latest` e `rollout restart`. 
+
+Duas rotas de verificação:
+
+| Rota | Responde 200 quando | Use em |
+|---|---|---|
+| `/health` | o processo está de pé | `livenessProbe` e `HEALTHCHECK` da imagem |
+| `/ready` | `web/data/meta.json` existe, é JSON válido e tem candidaturas (senão, `503 sem dados`) | `readinessProbe` |
+
+```yaml
+readinessProbe:
+  httpGet: { path: /ready, port: 3000 }
+```
+
+Com essa `readinessProbe` e a estratégia `RollingUpdate`, um `rollout` que puxe a imagem do CI (sem dados) fica esperando e
+o pod antigo continua servindo o site. Com `Recreate`, o pod antigo sai antes e a proteção não vale.
 
 > [!WARNING]
 > `.github/workflows/docker.yml` também constrói e publica a imagem a cada push em `main`, só com o que
