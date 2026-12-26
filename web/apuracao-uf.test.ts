@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { HttpError, POLL_MS } from "./apuracao-feed.js";
-import { POLL_LENTO_MS } from "./apuracao-ritmo.js";
+import { POLL_ENCERRADO_MS, POLL_LENTO_MS } from "./apuracao-ritmo.js";
 import { createBrasilFeed, EXTERIOR, UFS, ufsDo } from "./apuracao-uf.js";
 import type { BrasilFeed, BrasilSnapshot } from "./apuracao-uf.js";
 import type { Apuracao } from "./apuracao-tse.js";
@@ -52,6 +52,26 @@ describe("ufsDo", () => {
 });
 
 describe("createBrasilFeed", () => {
+  test("when every state finished more than a day ago the 27 files are asked once an hour; one still open keeps the pace", async () => {
+    const r = rig(); // the clock of the rig is 2026-10-04
+    const arq = (fase: string) => ({ fase, versao: { data: "01/10/2026", hora: "12:00:00" } }) as unknown as Apuracao;
+    const ciclo = async (aberto: string | null) => {
+      while (r.inflight().length) {
+        const uf = r.inflight()[0].uf;
+        if (uf === "SP") r.fail(uf, new HttpError(404)); // no runoff there: absent for good
+        else r.settle(uf, arq(uf === aberto ? "parcial" : "concluida"));
+        await flush();
+      }
+    };
+    r.feed.follow("Governador");
+    await flush();
+    await ciclo("RJ");
+    expect(r.timers[0].ms).toBe(POLL_MS);
+    await r.fire();
+    await ciclo(null);
+    expect(r.timers[0].ms).toBe(POLL_ENCERRADO_MS);
+  });
+
   test("a cycle where the TSE fails everywhere backs off: one failure is tolerated, then the wait doubles up to 2 min, and one good state restores it", async () => {
     const r = rig();
     const ciclo = async (resposta: (c: Call) => void) => { while (r.inflight().length) { resposta(r.inflight()[0]); await flush(); } };

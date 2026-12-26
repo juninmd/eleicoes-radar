@@ -65,6 +65,19 @@ describe("monitor", () => {
     expect(rodadas[0]).toEqual(["Governador-AC:prova:a1", "Governador-AC:tse:a1", "Governador-AC:fim"]);
     expect(m2.ultimo()?.id).toBe("Governador-AC:tse:a1"); // the TSE's own mark outranks "concluída"
   });
+  test("once every race has been finished for a day the TSE is asked once an hour; one race still open keeps the pace", async () => {
+    let agora = Date.UTC(2026, 9, 25, 23, 0);
+    const fim = { ...arq("100", "50", "40", "19:58:21"), dg: "25/10/2026" };
+    let gov = { ...arq("90", "50", "40", "19:58:21"), dg: "25/10/2026" };
+    const m = criarMonitor({ turno: 2, disputas: [GOV, PRES], agora: () => agora, buscar: async (u) => (u.includes("/ac/") ? gov : fim), onEventos: () => {} });
+    await m.rodada();
+    expect(m.espera()).toBe(40_000);
+    agora = Date.UTC(2026, 11, 24, 12, 0);
+    expect(m.espera()).toBe(40_000); // Acre never finished
+    gov = { ...arq("100", "50", "40", "20:30:00"), dg: "25/10/2026" };
+    await m.rodada();
+    expect(m.espera()).toBe(3_600_000);
+  });
   test("a listener that throws does not stop the next round", async () => {
     const fila = [arq("0", "0", "0", "17:00:00"), arq("3", "5", "4", "19:01:00"), arq("55", "50", "40", "19:30:00")];
     let chamadas = 0;

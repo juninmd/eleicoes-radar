@@ -3,6 +3,7 @@
 import { cartaoUrl } from "./cartao.js";
 import { parseApuracao, tseUrl, TSE_BASE, type Apuracao, type Turno } from "../../../web/apuracao-tse.js";
 import { maisRecente } from "../../../web/apuracao-feed.js";
+import { POLL_ENCERRADO_MS, todasEncerradas } from "../../../web/apuracao-ritmo.js";
 import { titleName } from "../../../web/format.js";
 import { destaque, detectar, type Disputa, type EstadoDisputa, type Evento } from "./eventos.js";
 import type { Opcao } from "./presenca.js";
@@ -68,13 +69,16 @@ export function criarMonitor({ turno, disputas = DISPUTAS_2026_T2, base = TSE_BA
   }
 
   let intervalo = 40_000;
+  // Weeks after the runoff nothing changes: once every race is finished for a day, ask once an hour (a correction may still come).
+  const espera = () => todasEncerradas(disputas.map((d) => vistos.get(`${d.cargo}-${d.uf}`)), new Date(agora())) ? POLL_ENCERRADO_MS : Math.min(120_000, intervalo * 2 ** Math.min(falhas, 3));
   const agendar = () => {
     if (parado) return;
-    timer = setTimeout(async () => { falhas = (await rodada()) ? 0 : falhas + 1; agendar(); }, Math.min(120_000, intervalo * 2 ** Math.min(falhas, 3)));
+    timer = setTimeout(async () => { falhas = (await rodada()) ? 0 : falhas + 1; agendar(); }, espera());
   };
 
   return {
     rodada,
+    espera, // how long until the next round
     iniciar(intervaloMs = 40_000) {
       if (!parado) return;
       parado = false;

@@ -13,6 +13,7 @@ export function idadeTxt(ms: number): string {
   const min = Math.floor(Math.max(0, ms) / 60_000);
   if (min < 1) return "há segundos";
   if (min < 60) return `há ${min} min`;
+  if (min >= 2 * 24 * 60) return `há ${Math.floor(min / (24 * 60))} dias`;
   return `há ${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min`;
 }
 
@@ -27,13 +28,21 @@ export function pausaDoTse(arquivos: Versionado[], agora: Date, limiteMs = 10 * 
 
 export const POLL_RAPIDO_MS = 30_000;
 export const POLL_LENTO_MS = 120_000;
+export const POLL_ENCERRADO_MS = 60 * 60_000;
+
+type ComFase = { fase?: string } & Versionado;
+
+// The count is history: every section is in and the TSE has not touched the file for a day. It can still publish a correction (a recount, a
+// court ruling), so it is asked again, but once an hour, not once a minute for months.
+export const encerrada = (d: ComFase | null | undefined, agora: Date): boolean => d?.fase === "concluida" && agora.getTime() - epochDe(d) > 24 * 60 * 60_000;
+export const todasEncerradas = (ds: (ComFase | null | undefined)[], agora: Date): boolean => ds.length > 0 && ds.every((d) => encerrada(d, agora));
 
 // How long to wait before asking the TSE again. The count has a rhythm: the last stretch (90% of the sections or more) is where leads
 // settle, so it is asked twice as often (the TSE's own cache is 20 to 45 s, so faster would only repeat answers); a finished count, or a
 // file that has not moved for 10 minutes, changes rarely, so it is asked half as often. Anything unknown keeps the base.
 export function intervaloDe(d: { fase?: string; secoes?: { totalizadas: number; total: number } } & Versionado | null | undefined, agora: Date, base: number): number {
   if (!d) return base;
-  if (d.fase === "concluida") return POLL_LENTO_MS;
+  if (d.fase === "concluida") return encerrada(d, agora) ? POLL_ENCERRADO_MS : POLL_LENTO_MS;
   if (d.fase !== "parcial") return base;
   const idade = agora.getTime() - epochDe(d);
   if (idade > 10 * 60_000) return POLL_LENTO_MS;

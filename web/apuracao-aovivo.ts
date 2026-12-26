@@ -15,7 +15,7 @@ import { evolucao, registrar } from "./apuracao-graficos.js";
 import { comparar } from "./apuracao-pesquisa.js";
 import { decididos, eleitoTse } from "./apuracao-eleito.js";
 import { atualizar, vazio } from "./apuracao-eleitos.js";
-import { idadeTxt, pausaDoTse } from "./apuracao-ritmo.js";
+import { idadeTxt, pausaDoTse, todasEncerradas } from "./apuracao-ritmo.js";
 import { repaint, relogio, idade, semRelogio } from "./apuracao-dom.js";
 import { avancoDe } from "./apuracao-nacional.js";
 import { observar, renderNoticias, vazio as vazioNoticias } from "./apuracao-aovivo-noticias.js";
@@ -57,6 +57,7 @@ const MAX_LINHA = 20;
 // Fixed texts now live in balloons; the screen itself keeps the live numbers.
 const DICA_TURNO = "1º turno em 04/10/2026 · 2º turno em 25/10/2026. Presidente e governador podem ter 2º turno; senador e deputados foram decididos no 1º.";
 const DICA_ATUALIZA = "Atualiza sozinho a cada 30 s a 2 min, conforme o ritmo do TSE, enquanto você estiver nesta aba.";
+const DICA_ENCERRADA = "Todas as disputas desta tela têm a contagem concluída há mais de um dia. O Radar confere o TSE uma vez por hora, caso ele publique uma correção.";
 const DICA_MEDIA = "Média das seções totalizadas nas disputas abertas. Cada arquivo do TSE é de um horário.";
 const DICA_MAPA = "Clique num estado para filtrar a tela. No Exterior, os votos de fora aparecem somados; as cidades são as do 1º turno. Arraste para mover e use a rolagem, os botões ou a pinça para ampliar. A cor é a do partido de quem está à frente no estado; quanto mais forte, maior a diferença para o segundo. Cinza: ainda sem arquivo. No cartograma todos os estados têm o mesmo tamanho.";
 const DICA_FONTE = "Fonte: resultados.tse.jus.br. Nada fica guardado ao fechar a aba. Fotos seguem a opção Mostrar fotos. Só o texto do TSE diz quem foi eleito; “Matematicamente eleito” é uma conta do Radar sobre os números do TSE.";
@@ -287,6 +288,8 @@ export function renderAoVivo(p: AoVivoProps): string {
   const ativos = todas.map((l) => l.snap?.dados).filter((d): d is Apuracao => !!d && d.fase !== "aguardando");
   const media = ativos.length ? ativos.reduce((s, d) => s + avancoDe(d.secoes), 0) / ativos.length : 0;
   const pausa = ativos.some((d) => d.fase === "parcial") ? pausaDoTse(ativos, agora) : null;
+  const encerrou = todas.every((l) => l.snap?.dados || l.snap?.status === "ausente") && todasEncerradas(ativos, agora);
+  const dicaRitmo = encerrou ? DICA_ENCERRADA : DICA_ATUALIZA;
   const consultas = todas.map((l) => l.snap?.buscadoEm).filter((x): x is Date => !!x);
   const quando = consultas.length ? new Date(Math.max(...consultas.map((x) => x.getTime()))) : null;
   const onde = escopo === BRASIL ? "Brasil (total)" : escopo === TODOS ? "Todos os estados" : escopo === EXTERIOR ? "Exterior" : escopo;
@@ -323,8 +326,9 @@ export function renderAoVivo(p: AoVivoProps): string {
       </div>
     </header>
     <div class="live-status">
-      ${quando ? `<span class="live-chip dica" tabindex="0" data-dica="${h(DICA_ATUALIZA)}" aria-label="${h(`${hora}. ${DICA_ATUALIZA}`)}">⏱ <span id="apu-quando">${h(hora)}</span></span>` : ""}
+      ${quando ? `<span class="live-chip dica" tabindex="0" data-dica="${h(dicaRitmo)}" aria-label="${h(`${hora}. ${dicaRitmo}`)}">⏱ <span id="apu-quando">${h(hora)}</span></span>` : ""}
       <span class="live-chip dica" tabindex="0" data-dica="${h(DICA_MEDIA)}" aria-label="${h(`${pctSecoes} das seções. ${DICA_MEDIA}`)}">${pctSecoes} das seções</span>
+      ${encerrou ? `<span class="live-chip live-encerrada">Contagem encerrada · arquivo do TSE publicado ${idadeTxt(pausaDoTse(ativos, agora)!.idadeMs)}</span>` : ""}
       ${pausa ? `<span class="live-chip">arquivo de <span id="apu-idade">${idadeTxt(pausa.idadeMs)}</span></span>` : ""}
     </div>
     ${pausa?.parado ? `<p class="apu-aviso apu-pausa"><b>Sem arquivo novo do TSE há mais de 10 minutos.</b> A pausa é do TSE, que publica em rodadas.</p>` : ""}
