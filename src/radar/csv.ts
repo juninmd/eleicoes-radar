@@ -12,6 +12,7 @@ export function createCsvParser(delimiter = ";") {
   let quotePending = false; // '"' inside quotes at a chunk end: escaped quote or closing?
   let crPending = false;
   let first = true;
+  let quoted = false; // current field opened with a quote: a later '"' is literal text, not a new quoted span
 
   const emit = (): Row | null => {
     record.push(field);
@@ -30,7 +31,7 @@ export function createCsvParser(delimiter = ";") {
 
   function* feed(text: string): Generator<Row> {
     let i = 0;
-    if (first) {
+    if (first && text.length > 0) {
       first = false;
       if (text.charCodeAt(0) === 0xfeff) i = 1;
     }
@@ -56,11 +57,16 @@ export function createCsvParser(delimiter = ";") {
             i++;
           } else inQuotes = false;
         } else field += c;
-      } else if (c === '"') inQuotes = true;
+      } else if (c === '"' && field === "" && !quoted) {
+        inQuotes = true;
+        quoted = true;
+      }
       else if (c === delimiter) {
         record.push(field);
         field = "";
+        quoted = false;
       } else if (c === "\n" || c === "\r") {
+        quoted = false;
         if (c === "\r") {
           if (i + 1 === text.length) crPending = true;
           else if (text[i + 1] === "\n") i++;
@@ -97,7 +103,7 @@ export function parseNumber(s: string | undefined): number {
   if (t === "" || t === "#NULO" || t === "#NE") return 0;
   let normalized = t;
   if (t.includes(",")) normalized = t.replace(/\./g, "").replace(",", ".");
-  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) normalized = t.replace(/\./g, "");
+  else if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(t)) normalized = t.replace(/\./g, "");
   const n = Number(normalized);
   return Number.isFinite(n) ? n : 0;
 }
