@@ -63,7 +63,7 @@ describe("registry", () => {
 
 describe("public output", () => {
   test("supplier names never carry a formatted CPF", () => {
-    expect(maskCpf("CARLOS MOREIRA 489.909.226-15")).toBe("CARLOS MOREIRA (CPF omitido)");
+    expect(maskCpf("FULANO DE TAL 123.456.789-09")).toBe("FULANO DE TAL (CPF omitido)");
     expect(maskCpf("EMPRESA LTDA 12.345.678/0001-90")).toBe("EMPRESA LTDA 12.345.678/0001-90");
   });
 });
