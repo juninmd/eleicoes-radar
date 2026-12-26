@@ -44,7 +44,8 @@ function criarAchar(root: string): Achar {
 export async function resolver(path: string, search: string, achar: Achar): Promise<Previa | null> {
   const partes = path.replace(/^\/c\//, "").split("/");
   const [tipo, a, b] = partes;
-  if (partes.length === 1 && tipo && ABAS[tipo]) return { hash: `#${tipo}`, titulo: ABAS[tipo]![0], descricao: ABAS[tipo]![1] };
+  // hasOwn, not ABAS[tipo]: "/c/constructor" would otherwise find the prototype and crash the page.
+  if (partes.length === 1 && tipo && Object.hasOwn(ABAS, tipo)) return { hash: `#${tipo}`, titulo: ABAS[tipo]![0], descricao: ABAS[tipo]![1] };
   if (tipo === "cand" && partes.length === 3 && /^\d{1,20}$/.test(a!) && /^[A-Za-z]{2}$/.test(b!)) {
     const uf = b!.toUpperCase();
     const c = await achar(uf, a!);
