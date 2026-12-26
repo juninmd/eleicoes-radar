@@ -1,6 +1,6 @@
 # Método: indicadores, Expectativa e Panorama
 
-Volta para o [README](../README.md). Backtests e calibração medidos, no [AGENTS.md](../AGENTS.md) (seção "Expectativa: dados históricos, backtests e calibração").
+Volta para o [README](../README.md). Backtests e calibração medidos, no [runbook dos modelos](runbook/modelos.md) (seção "Expectativa: dados históricos, backtests e calibração").
 
 ## Indicadores
 
@@ -27,7 +27,7 @@ Indicador ausente conta como 0,5, para que evidência parcial não supere um his
   20 mil simulações com erro amostral + erro sistemático medido nas eleições de 2014, 2018 e 2022 (126 disputas;
   `erroSistematico` para a chance de vitória e `erroFaixa` para a faixa de 90%, ambos em `PARAMS`); o chute inicial
   de 3,5 p.p. deixava a faixa de 90% cobrir só 64% dos resultados. Misturar o resultado da eleição anterior à média
-  das pesquisas foi testado e não melhora (AGENTS.md). 2º turno usa confronto direto
+  das pesquisas foi testado e não melhora ([runbook](runbook/modelos.md)). 2º turno usa confronto direto
   quando existe. Senado elege os 2 mais votados (vagas de `consulta_vagas_2026`).
   Cada candidato também traz a **tendência** (média de agora menos a média só com pesquisas de 14+ dias
   antes, com a referência a no máximo 21 dias da pesquisa mais nova, senão sem tendência; menos de 0,5 p.p. é "estável"). Os parâmetros (janela, meia-vida, erro, simulações) saem de

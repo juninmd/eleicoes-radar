@@ -22,7 +22,7 @@ const turnoTxt = TURNO === 2 ? "Segundo turno" : "Primeiro turno";
 interface Recurso { name: string; url: string }
 
 async function recursos(): Promise<Recurso[]> {
-  // O WAF do TSE já devolveu 403 ao fetch do Bun; o curl é o caminho que funciona (ver AGENTS.md).
+  // O WAF do TSE já devolveu 403 ao fetch do Bun; o curl é o caminho que funciona (ver docs/runbook/dados.md).
   const p = Bun.spawnSync(["curl", "--max-time", "60", "-s", "-A", "Mozilla/5.0", API]);
   if (p.exitCode !== 0) throw new Error("não foi possível consultar o catálogo do TSE");
   const json = JSON.parse(p.stdout.toString()) as { result?: { resources?: Recurso[] } };

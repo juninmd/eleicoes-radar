@@ -1,6 +1,6 @@
 # Dados: download do TSE e fontes de enriquecimento
 
-Volta para o [README](../README.md). A ordem completa do pipeline está no bloco **Desenvolver** do README; armadilhas de cada fonte, no [AGENTS.md](../AGENTS.md).
+Volta para o [README](../README.md). A ordem completa do pipeline está no bloco **Desenvolver** do README; armadilhas de cada fonte, no [runbook de dados](runbook/dados.md).
 
 ## Passo manual: TSE
 
@@ -11,7 +11,7 @@ O TSE bloqueia alguns clientes automáticos (403 do WAF); `curl -A "Mozilla/5.0"
   `consulta_cand_2026.zip` (cadastro), `prestacao_de_contas_eleitorais_candidatos_2026.zip` (contas),
   `consulta_vagas_2026.zip` (vagas por cargo), `foto_cand2026_<UF>_div.zip` (fotos, uma por UF + `BR`)
 - Para a variação de patrimônio: `bem_candidato_2022.zip`
-- Para o modelo de deputados (2014, 2018 e 2022): `consulta_cand_<ano>`, `consulta_vagas_<ano>`, `votacao_candidato_munzona_<ano>`, `votacao_partido_munzona_<ano>` e as contas (`prestacao_final_2014`, `prestacao_de_contas_eleitorais_candidatos_2018` e `_2022`); URLs no AGENTS.md
+- Para o modelo de deputados (2014, 2018 e 2022): `consulta_cand_<ano>`, `consulta_vagas_<ano>`, `votacao_candidato_munzona_<ano>`, `votacao_partido_munzona_<ano>` e as contas (`prestacao_final_2014`, `prestacao_de_contas_eleitorais_candidatos_2018` e `_2022`); URLs no [runbook](runbook/dados.md)
 
 Depois rode `bun run radar:build` de novo. Outro caminho: `TSE_ZIP=caminho.zip bun run radar:build`.
 

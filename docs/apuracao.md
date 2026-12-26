@@ -1,8 +1,8 @@
 # Apuração em tempo real
 
-Volta para o [README](../README.md). Descoberta dos arquivos do TSE e armadilhas vistas na noite da apuração, no [AGENTS.md](../AGENTS.md) (seção "Apuração em tempo real").
+Volta para o [README](../README.md). Descoberta dos arquivos do TSE e armadilhas vistas na noite da apuração, no [runbook da Apuração](runbook/apuracao.md) (seção "Apuração em tempo real").
 
-As visões **Corrida** (os mais votados como uma corrida: linhas que trocam de lugar, votos que rolam, ultrapassagens) e **Noite no mapa** (os estados acendem e viram, com cartograma e faixa de duelo) são acréscimos à aba, com fotos, efeitos e som opcionais e uma simulação para ver o movimento antes da apuração (`web/apuracao-corrida.ts`, `apuracao-noite.ts`, `apuracao-fx*.ts`, `apuracao-demo.ts`; AGENTS.md, seção "Visões animadas da Apuração").
+As visões **Corrida** (os mais votados como uma corrida: linhas que trocam de lugar, votos que rolam, ultrapassagens) e **Noite no mapa** (os estados acendem e viram, com cartograma e faixa de duelo) são acréscimos à aba, com fotos, efeitos e som opcionais e uma simulação para ver o movimento antes da apuração (`web/apuracao-corrida.ts`, `apuracao-noite.ts`, `apuracao-fx*.ts`, `apuracao-demo.ts`; [runbook](runbook/apuracao.md), seção "Visões animadas da Apuração").
 
 Acima das visões ficam a chave **Dados reais / Simulação** e o botão **Tela cheia** (`web/apuracao-sim*.ts`, `apuracao-painel.ts`,
 `apuracao-tela-cheia.ts`):
@@ -23,7 +23,7 @@ No 2º turno de Presidente e Governador, a vista **Cidades** estima os votos vá
 do 1º turno de 2026 e do comportamento dos segundos turnos de 2002 a 2022 (`web/apuracao-municipios*.ts`,
 `web/municipio-modelo.ts`, `src/radar/municipal/`). O total da disputa é escolha do leitor (sem âncora, média das pesquisas ou
 cenário próprio); o erro medido no passado aparece na própria página. Método, números e o que foi testado e descartado:
-AGENTS.md, seção "Estimativa do 2º turno por município".
+[runbook dos modelos](runbook/modelos.md), seção "Estimativa do 2º turno por município".
 
 O servidor publica os mesmos eventos que disparam push num **feed Atom 1.0** em `/api/aovivo/feed.xml`
 (`src/radar/aovivo/feed.ts`, sem limite por visitante e sem dado de usuário; a prévia `/c/aovivo` aponta para ele). Ele
