@@ -25,6 +25,12 @@ describe("CEAP", () => {
     expect(() => gravarDespesas(db, [])).toThrow();
     expect(db.query("SELECT count(*) n FROM despesas").get()).toEqual({ n: 1 });
   });
+  test("um ano que falhou no download mantém as notas da coleta anterior; os outros são trocados", () => {
+    const db = novoDb();
+    db.exec(`INSERT INTO despesas (deputadoId, ano, valorLiquido) VALUES (7, 2024, 5), (7, 2025, 6), (7, 2023, 1), (7, NULL, 9)`);
+    gravarDespesas(db, [[7, 2025, 1, "F", "1", "S", "", 60, "d", "u"]], [2024]);
+    expect(db.query("SELECT ano, valorLiquido v FROM despesas ORDER BY ano").all()).toEqual([{ ano: 2024, v: 5 }, { ano: 2025, v: 60 }]);
+  });
   test("coleta nova troca tudo de uma vez", () => {
     const db = novoDb();
     db.exec(`INSERT INTO despesas (deputadoId, valorLiquido) VALUES (7, 5)`);
