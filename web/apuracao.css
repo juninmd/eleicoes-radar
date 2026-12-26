@@ -794,7 +794,7 @@
 /* Live mode, phones: a compact sticky strip on top, big portrait cards below (two side by side). */
 .live-barra { display: none; }
 @media (max-width: 640px) {
-  .live-barra { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 5; padding: 6px 8px; margin: 6px 0; border: 1px solid var(--line); border-radius: var(--r-md); background: color-mix(in srgb, var(--bg, #0b0b12) 92%, transparent); backdrop-filter: blur(8px); }
+  .live-barra { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 5; padding: 6px 8px; margin: 6px 0; border: 1px solid var(--line); border-radius: var(--r-md); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); }
   .live-mini { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .live-mini.b { flex-direction: row-reverse; text-align: right; }
   .live-mini .av.sm { width: 32px; height: 40px; box-shadow: 0 0 0 2px var(--lado); }
@@ -860,7 +860,7 @@
 .live-acoes .apu-turnos { margin: 0; }
 .live-acoes .apu-turnos button { min-height: 34px; padding: 5px 14px; font-size: 13px; font-weight: 700; }
 .live-acoes .apu-turnos { border: 2px solid var(--ink-2); border-radius: 999px; padding: 2px; }
-.live-acoes .apu-turnos button[aria-pressed="true"] { background: var(--ink); color: var(--bg, #000); }
+.live-acoes .apu-turnos button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 .live-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 4px; }
 .live-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-2); font: 500 11.5px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
