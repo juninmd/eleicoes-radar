@@ -52,3 +52,10 @@ export function topShare(values: Iterable<number>): number {
 }
 
 export const round = (v: number, digits = 3) => Math.round(v * 10 ** digits) / 10 ** digits;
+
+// TSE dates are "DD/MM/YYYY" (DT_GERACAO): comparing them as strings puts "30/08" after
+// "02/10", so the newest snapshot must be picked by this ISO-shaped key, never by the raw text.
+export const brDateKey = (s: string): string => {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})(.*)$/.exec(s.trim());
+  return m ? `${m[3]}-${m[2]}-${m[1]}${m[4]}` : s;
+};

@@ -3,7 +3,7 @@
 // registry (consulta_cand) is blocked by WAF for automated clients, see README.
 import { unzipSync } from "fflate";
 import { decodeLatin1, parseCsv, parseNumber, type Row } from "./csv";
-import { onlyDigits, topShare } from "./stats";
+import { brDateKey, onlyDigits, topShare } from "./stats";
 
 export interface Candidate {
   sq: string;
@@ -79,7 +79,7 @@ export function aggregate(receitas: Iterable<Row>, despesas: Iterable<Row>): Map
     }
     if (!c.genero && r.DS_GENERO) c.genero = r.DS_GENERO;
     if (!c.corRaca && r.DS_COR_RACA) c.corRaca = r.DS_COR_RACA;
-    if (r.DT_GERACAO && r.DT_GERACAO > c.finance.dataRetrato) c.finance.dataRetrato = r.DT_GERACAO;
+    if (r.DT_GERACAO && brDateKey(r.DT_GERACAO) > brDateKey(c.finance.dataRetrato)) c.finance.dataRetrato = r.DT_GERACAO;
     return c;
   };
 
