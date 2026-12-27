@@ -40,6 +40,13 @@ describe("agregação do Boletim de Urna", () => {
     expect(r[1]!.total.candidatos[0]!).toMatchObject({ nr: "30", nome: "ZEMA", votos: 9 });
   });
 
+  test("buGeradoEm é a maior data, não a maior string DD/MM", () => {
+    const a = novoAgregador();
+    a.push(row({ DT_GERACAO: "30/08/2026", HH_GERACAO: "23:00:00" }));
+    a.push(row({ DT_GERACAO: "02/10/2026", HH_GERACAO: "01:00:00" }));
+    expect(a.resultado(2026, "AC", 1, "https://exemplo")[0]!.buGeradoEm).toBe("02/10/2026 01:00:00");
+  });
+
   test("sem linhas do cargo, não inventa arquivo", () => {
     const r = novoAgregador().resultado(2026, "AC", 1, "https://exemplo");
     expect(r).toEqual([]);
