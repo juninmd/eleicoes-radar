@@ -2,6 +2,7 @@
 // Uma linha do CSV é uma seção × cargo × votável (candidato, branco ou nulo). Aptos/comparecimento/abstenções
 // se repetem em cada linha da seção, então entram uma vez por seção; os votos somam.
 import { parseNumber, type Row } from "../csv";
+import { brDateKey } from "../stats";
 
 export const CARGOS_BU = ["Presidente", "Governador", "Senador"] as const;
 export type CargoBu = (typeof CARGOS_BU)[number];
@@ -74,7 +75,7 @@ export function novoAgregador() {
       const x = mun(cargo, cd, limpo(r.NM_MUNICIPIO ?? ""));
       const data = limpo(r.DT_GERACAO ?? "");
       const hora = limpo(r.HH_GERACAO ?? "");
-      if (data && `${data} ${hora}` > meta.geradoEm) meta.geradoEm = `${data} ${hora}`;
+      if (data && brDateKey(`${data} ${hora}`) > brDateKey(meta.geradoEm)) meta.geradoEm = `${data} ${hora}`;
       const recebido = limpo(r.DT_BU_RECEBIDO ?? "");
       if (recebido > meta.recebidoAte) meta.recebidoAte = recebido;
       const secao = `${limpo(r.NR_ZONA ?? "")}-${limpo(r.NR_SECAO ?? "")}`;
