@@ -9,7 +9,7 @@ import { loadCandidates } from "./candidates";
 import { loadMandates, type Mandate, type MandateIndex } from "./mandate";
 import { computeIndicators, type Scored } from "./indicators";
 import { maskCpf } from "./privacy";
-import { normalizeName, round } from "./stats";
+import { brDateKey, normalizeName, round } from "./stats";
 import type { Candidate } from "./tse";
 import type { AgendaConfig } from "./camara/agenda";
 import { classify, RENOVACAO, type Senator } from "./incumbency";
@@ -177,7 +177,7 @@ async function main() {
   }
 
   mkdirSync(`${OUT}/uf`, { recursive: true });
-  const snapshot = cands.map((c) => c.finance.dataRetrato).sort().at(-1) ?? "";
+  const snapshot = cands.map((c) => c.finance.dataRetrato).sort((a, b) => (brDateKey(a) < brDateKey(b) ? -1 : 1)).at(-1) ?? "";
   const ufs = [...byUf.keys()].sort();
   mkdirSync(`${OUT}/fotos`, { recursive: true });
   for (const uf of ufs) {
