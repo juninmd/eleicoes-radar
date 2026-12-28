@@ -66,6 +66,8 @@ describe("cell parsing", () => {
     expect(parsePct("—")).toBeNull();
     expect(parsePct("‐")).toBeNull();
     expect(parsePct("±2,0")).toBe(2);
+    expect(parsePct("<0,5%")).toBe(0.25);
+    expect(parsePct("101%")).toBeNull();
   });
 
   test("end dates in the formats the pages use", () => {
@@ -73,6 +75,9 @@ describe("cell parsing", () => {
     expect(parseEndDate("20 Set – 23 Set", 2026)).toBe("2026-09-23");
     expect(parseEndDate("25 Set 2026", null)).toBe("2026-09-25");
     expect(parseEndDate("sem data", 2026)).toBeNull();
+    expect(parseEndDate("31 de fev de 2026", 2026)).toBeNull();
+    expect(parseEndDate("29 de fev de 2024", null)).toBe("2024-02-29");
+    expect(parseEndDate("30 dez 2026 a 3 jan", null)).toBe("2027-01-03");
   });
 
   test("candidate labels match by name, party breaks ties, same person twice is not ambiguous", () => {
@@ -83,6 +88,8 @@ describe("cell parsing", () => {
     const homonyms = [{ sq: "5", nome: "ANA SILVA", nomeUrna: "ANA", partido: "PT" }, { sq: "6", nome: "ANA SOUZA", nomeUrna: "ANA", partido: "PL" }];
     expect(matchCandidate("Ana", homonyms)).toBeNull();
     expect(matchCandidate("Ana PL", homonyms)?.sq).toBe("6");
+    const renumbered = [{ sq: "999", nome: "ANA SILVA", nomeUrna: "ANA", partido: "PT" }, { sq: "1000", nome: "ANA SILVA", nomeUrna: "ANA", partido: "PT" }];
+    expect(matchCandidate("Ana PT", renumbered)?.sq).toBe("1000");
   });
 });
 
