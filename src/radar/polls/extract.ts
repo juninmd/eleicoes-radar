@@ -46,23 +46,34 @@ export function roleOf(header: string): Role {
   return h ? "cand" : "skip";
 }
 
-// "40%", "40,1%", "<1%" -> 0.5, dashes -> null.
+// "40%", "40,1%", "<1%" -> 0.5 (half of the stated bound), dashes -> null.
+// A share above 100% is a misread cell, not a value: null drops it instead of skewing the average.
 export function parsePct(s: string): number | null {
   const t = s.replace(/\s/g, "");
   if (EMPTY.test(t)) return null;
-  if (/^<1%?$/.test(t)) return 0.5;
+  const lt = /^<(\d+(?:[.,]\d+)?)%?$/.exec(t);
+  if (lt) return Number(lt[1]!.replace(",", ".")) / 2;
   const m = /^±?(\d+(?:[.,]\d+)?)%?$/.exec(t);
-  return m ? Number(m[1]!.replace(",", ".")) : null;
+  const v = m ? Number(m[1]!.replace(",", ".")) : null;
+  return v !== null && v <= 100 ? v : null;
 }
 
 // Last "<day> [de] <month>" in the text; the year comes from the text or the table.
 export function parseEndDate(text: string, year: number | null): string | null {
-  const all = [...text.matchAll(/(\d{1,2})\s*(?:de\s+)?([a-zç]{3})[a-zç]*\.?(?:\s+(?:de\s+)?((?:19|20)\d\d))?/gi)];
-  const last = all.reverse().find((m) => MONTHS[m[2]!.toLowerCase()]);
+  const all = [...text.matchAll(/(\d{1,2})\s*(?:de\s+)?([a-zç]{3})[a-zç]*\.?(?:\s+(?:de\s+)?((?:19|20)\d\d))?/gi)]
+    .filter((m) => MONTHS[m[2]!.toLowerCase()]);
+  const last = all.at(-1);
   if (!last) return null;
-  const y = Number(last[3] ?? /(?:19|20)\d\d/.exec(text)?.[0] ?? year ?? 2026);
-  const mm = String(MONTHS[last[2]!.toLowerCase()]).padStart(2, "0");
-  return `${y}-${mm}-${String(Number(last[1])).padStart(2, "0")}`;
+  let y = Number(last[3] ?? /(?:19|20)\d\d/.exec(text)?.[0] ?? year ?? 2026);
+  // Fieldwork spanning the new year ("30 dez 2026 a 3 jan"): the only year written belongs
+  // to the start, so an end month earlier than the start month is in the following year.
+  const first = all[0]!;
+  if (!last[3] && first[3] && MONTHS[last[2]!.toLowerCase()]! < MONTHS[first[2]!.toLowerCase()]!) y++;
+  const month = MONTHS[last[2]!.toLowerCase()]!;
+  const day = Number(last[1]);
+  const daysInMonth = new Date(Date.UTC(y, month, 0)).getUTCDate();
+  if (day < 1 || day > daysInMonth) return null; // "31 fev" is a misread cell, not a date
+  return `${y}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
 const tokens = (s: string) => norm(s).split(" ").filter((t) => t.length > 1 && !STOP.has(t));
@@ -83,7 +94,7 @@ export function matchCandidate(label: string, cands: RaceCandidate[]): RaceCandi
     if (score > bestScore) [best, bestScore, tie] = [c, score, false];
     else if (score === bestScore && norm(c.nome) === norm(best!.nome)) {
       // Same person registered twice (TSE keeps replaced candidacies): newest SQ wins.
-      if (c.sq > best!.sq) best = c;
+      if (Number(c.sq) > Number(best!.sq)) best = c; // numeric: "1000" is newer than "999"
     } else if (score === bestScore) tie = true;
   }
   return tie ? null : best;
